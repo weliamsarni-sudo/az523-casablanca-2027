@@ -1,0 +1,3119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#060504" />
+  <title>AZ523 · الأميرة المغربية والأمير الصيني · Aya's Cinema 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@300;400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-void: #050403;
+      --gold: #d7b254;
+      --gold-bright: #fae8be;
+      --gold-deep: #8f6d28;
+      --ivory: #f5ede0;
+      --muted: #a39581;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-ar: 'Amiri', 'Tajawal', 'Traditional Arabic', serif;
+      --font-ar-ui: 'Tajawal', 'Amiri', sans-serif;
+      --font-cn: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--ivory);
+      font-family: var(--font-cn);
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Arabic cursive-safe helpers (letter-spacing MUST remain 0!) */
+    .ar {
+      font-family: var(--font-ar);
+      direction: rtl;
+      unicode-bidi: isolate;
+      letter-spacing: 0 !important;
+    }
+
+    .ar-ui {
+      font-family: var(--font-ar-ui);
+      direction: rtl;
+      unicode-bidi: isolate;
+      letter-spacing: 0 !important;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 18%, #1a140c 0%, #090705 58%, #040302 100%);
+    }
+
+    #atmosphere-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.982);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      z-index: 10;
+    }
+
+    .stage.exiting {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 14px;
+      right: 14px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    .top-hud.dimmed .dual-clock-pill { opacity: 0; }
+
+    .dual-clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(12, 10, 7, 0.64);
+      border: 1px solid rgba(215, 178, 84, 0.28);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(250, 232, 190, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      transition: opacity 0.5s ease;
+      pointer-events: auto;
+    }
+
+    .dual-clock-pill .tag { color: var(--muted); font-size: 9px; }
+
+    .pulse-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 10px var(--gold);
+      animation: softPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .top-controls-right {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      right: 12px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+    }
+
+    .sound-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(14, 11, 8, 0.72);
+      border: 1px solid rgba(215, 178, 84, 0.34);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .sound-btn:active { transform: scale(0.9); }
+    .sound-btn svg { width: 14px; height: 14px; }
+
+    /* =====================================================================
+       ACT 1: 3D LIQUID-GOLD FOIL BOARDING PASS (DYU -> CMN · AZ523)
+       ===================================================================== */
+    .bp-perspective {
+      width: 100%;
+      max-width: 356px;
+      perspective: 1100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bp-kicker-top {
+      margin-bottom: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(215, 178, 84, 0.86);
+      text-shadow: 0 2px 14px rgba(215, 178, 84, 0.25);
+      white-space: nowrap;
+    }
+
+    .bp-card-3d {
+      width: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.18s ease-out;
+      filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.85));
+    }
+
+    .bp-main {
+      position: relative;
+      border-radius: 18px 18px 0 0;
+      padding: 20px 20px 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at var(--mx, 78%) var(--my, 18%), rgba(250, 232, 190, 0.18) 0%, rgba(215, 178, 84, 0.06) 28%, transparent 56%),
+        linear-gradient(155deg, #1e1913 0%, #110e0a 46%, #090705 100%);
+      border: 1px solid rgba(215, 178, 84, 0.45);
+      border-bottom: none;
+      box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.24);
+    }
+
+    .bp-main::before {
+      content: "";
+      position: absolute;
+      inset: 7px 7px 0 7px;
+      border: 1px solid rgba(215, 178, 84, 0.18);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      pointer-events: none;
+    }
+
+    .bp-watermark {
+      position: absolute;
+      right: -34px;
+      top: 44px;
+      width: 196px;
+      height: 196px;
+      opacity: 0.065;
+      pointer-events: none;
+      animation: slowSpin 60s linear infinite;
+    }
+
+    @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .bp-foil-glint {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(118deg, transparent 18%, rgba(255, 246, 218, 0.03) 40%, rgba(255, 242, 204, 0.14) 50%, rgba(215, 178, 84, 0.04) 60%, transparent 80%);
+      background-size: 260% 100%;
+      animation: foilGlide 5.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes foilGlide {
+      0% { background-position: 150% 0; }
+      55%, 100% { background-position: -90% 0; }
+    }
+
+    .bp-head {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(215, 178, 84, 0.2);
+    }
+
+    .bp-brand { display: flex; align-items: center; gap: 8px; }
+
+    .bp-crest {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(215, 178, 84, 0.65);
+      background: radial-gradient(circle, rgba(215, 178, 84, 0.22), transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-bright);
+      font-size: 11px;
+    }
+
+    .bp-brand-txt {
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .bp-badge {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 178, 84, 0.5);
+      background: linear-gradient(135deg, rgba(215, 178, 84, 0.18), rgba(215, 178, 84, 0.04));
+      color: var(--gold-bright);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bp-route {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 18px 0 15px;
+    }
+
+    .bp-col { display: flex; flex-direction: column; }
+    .bp-col.right { align-items: flex-end; text-align: right; }
+
+    .bp-iata {
+      font-family: var(--font-serif);
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: 0.05em;
+      background: linear-gradient(180deg, #fff9ea 0%, #ebd08c 48%, #a67d2a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(215, 178, 84, 0.2));
+    }
+
+    .bp-city-en {
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+      opacity: 0.88;
+    }
+
+    .bp-city-bi { margin-top: 2px; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+
+    .bp-mid { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 86px; }
+    .bp-arc-svg { width: 86px; height: 28px; overflow: visible; }
+    .bp-km { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: var(--gold-bright); }
+    .bp-diff { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+
+    .bp-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px 8px;
+      padding: 13px 0 11px;
+      border-top: 1px dashed rgba(215, 178, 84, 0.25);
+      border-bottom: 1px solid rgba(215, 178, 84, 0.16);
+    }
+
+    .m-cell { display: flex; flex-direction: column; gap: 3px; }
+    .m-cell.r { align-items: flex-end; text-align: right; }
+    .m-lbl { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; }
+    .m-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--ivory); letter-spacing: 0.05em; }
+    .m-val.gold { color: var(--gold-bright); text-shadow: 0 0 14px rgba(215, 178, 84, 0.42); }
+
+    .bp-foot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 11px;
+    }
+
+    .bp-pax { font-family: var(--font-serif); font-size: 21px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold-bright); }
+    .bp-note { text-align: right; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+
+    /* Serrated Tear Seam */
+    .saw-top { position: relative; width: 100%; height: 11px; display: block; z-index: 3; margin-top: -1px; pointer-events: none; }
+    .tear-track { position: relative; height: 11px; width: 100%; z-index: 12; touch-action: none; cursor: grab; margin-top: -11px; }
+    .tear-track::before { content: ""; position: absolute; left: -10px; right: -10px; top: -24px; bottom: -24px; }
+    .tear-track:active { cursor: grabbing; }
+
+    .notch {
+      position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%;
+      background: #070504; transform: translateY(-50%); z-index: 5; pointer-events: none;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.95);
+    }
+    .notch.l { left: -10px; }
+    .notch.r { right: -10px; }
+
+    .perf-line-svg { position: absolute; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); width: calc(100% - 24px); height: 14px; pointer-events: none; }
+
+    .tear-knob {
+      position: absolute; left: 4px; top: 50%; transform: translate(0, -50%);
+      width: 36px; height: 36px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #fff8df 0%, #dfc06c 48%, #7d5b18 100%);
+      border: 1.5px solid rgba(255, 248, 224, 0.95);
+      box-shadow: 0 0 22px rgba(215, 178, 84, 0.65), 0 5px 14px rgba(0, 0, 0, 0.8);
+      display: flex; align-items: center; justify-content: center; color: #171108;
+      z-index: 7; will-change: transform; animation: knobGlow 2.1s ease-in-out infinite;
+    }
+    .tear-knob.dragging { animation: none; box-shadow: 0 0 32px rgba(250, 232, 190, 0.95), 0 5px 16px rgba(0, 0, 0, 0.9); }
+    @keyframes knobGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(215, 178, 84, 0.5), 0 5px 12px rgba(0, 0, 0, 0.8); }
+      50% { box-shadow: 0 0 30px rgba(250, 232, 190, 0.9), 0 5px 14px rgba(0, 0, 0, 0.8); }
+    }
+    .tear-knob svg { width: 16px; height: 16px; }
+
+    .tear-canvas { position: absolute; left: -24px; right: -24px; top: -54px; height: 120px; pointer-events: none; z-index: 16; }
+
+    .stub-shell { position: relative; z-index: 2; margin-top: -11px; transform-origin: 98% 5px; will-change: transform, opacity; }
+    .stub-shell.detached {
+      transition: transform 1.0s cubic-bezier(0.32, 0.02, 0.72, 0.98), opacity 0.9s ease-in;
+      transform: translate3d(-26px, 230px, 0) rotate(-28deg) !important;
+      opacity: 0 !important; pointer-events: none;
+    }
+
+    .saw-bottom { position: relative; width: 100%; height: 11px; display: block; z-index: 2; pointer-events: none; }
+    .bp-stub {
+      position: relative; border-radius: 0 0 18px 18px; padding: 21px 20px 16px; margin-top: -1px; overflow: hidden;
+      background: linear-gradient(160deg, #17130e 0%, #0d0a08 100%);
+      border: 1px solid rgba(215, 178, 84, 0.45); border-top: none;
+    }
+    .bp-stub::before {
+      content: ""; position: absolute; inset: 0 7px 7px 7px; border: 1px solid rgba(215, 178, 84, 0.18);
+      border-top: none; border-radius: 0 0 12px 12px; pointer-events: none;
+    }
+    .stub-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .stub-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.13em; color: var(--gold-bright); }
+    .stub-sub { margin-top: 3px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; color: var(--muted); }
+    .barcode { display: flex; align-items: stretch; height: 28px; gap: 2px; opacity: 0.78; }
+    .barcode span { display: block; background: linear-gradient(180deg, #f3dc9b, #8b6a27); border-radius: 0.5px; }
+
+    .tear-prompt {
+      margin-top: 16px; text-align: center; font-size: 12px;
+      color: rgba(250, 232, 190, 0.84); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.3s ease;
+    }
+    .tear-prompt .chev { display: inline-block; margin-left: 4px; animation: chevGlide 1.4s ease-in-out infinite; }
+    @keyframes chevGlide { 0%, 100% { transform: translateX(0); opacity: 0.45; } 50% { transform: translateX(5px); opacity: 1; } }
+
+    /* =====================================================================
+       INTERLUDE: REAL 3D ROTATING STARRY EARTH GLOBE (DYU -> CMN)
+       ===================================================================== */
+    #stage-globe {
+      background: radial-gradient(ellipse at 50% 42%, #0e192d 0%, #050914 60%, #020308 100%);
+      padding: 0;
+    }
+
+    #globe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .globe-hud {
+      position: absolute; bottom: calc(52px + var(--safe-bottom)); left: 20px; right: 20px;
+      text-align: center; z-index: 5; pointer-events: none;
+    }
+    .globe-km { font-family: var(--font-mono); font-size: 26px; font-weight: 600; letter-spacing: 0.14em; color: var(--gold-bright); text-shadow: 0 0 28px rgba(215, 178, 84, 0.55); }
+    .globe-ar { margin-top: 10px; font-size: 17px; line-height: 1.75; color: var(--ivory); }
+    .globe-zh { margin-top: 4px; font-size: 12px; letter-spacing: 0.08em; color: var(--muted); }
+
+    /* =====================================================================
+       ACT 2: AYA'S CINEMA — 8-BLADE BRASS PROJECTOR IRIS
+       ===================================================================== */
+    #stage-cinema-door {
+      background: radial-gradient(ellipse at 50% 24%, #2b0d12 0%, #110508 56%, #050203 100%);
+    }
+
+    .cinema-invite {
+      position: relative; width: 100%; max-width: 348px; padding: 24px 22px 22px; border-radius: 20px; text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(250, 232, 190, 0.15) 0%, transparent 52%),
+        linear-gradient(170deg, #331016 0%, #1c070b 58%, #110406 100%);
+      border: 1.5px solid rgba(215, 178, 84, 0.52);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 244, 214, 0.22);
+    }
+    .cinema-invite::before {
+      content: ""; position: absolute; inset: 8px; border: 1px solid rgba(215, 178, 84, 0.24);
+      border-radius: 13px; pointer-events: none;
+    }
+
+    .cine-kicker { font-size: 11px; color: var(--gold); }
+    .cine-marquee {
+      margin-top: 8px; font-family: var(--font-serif); font-size: 30px; font-weight: 700;
+      letter-spacing: 0.12em; line-height: 1.05;
+      background: linear-gradient(180deg, #fff9e8 0%, #ebd08c 55%, #a27b2a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 18px rgba(215, 178, 84, 0.25));
+    }
+    .cine-subloc { margin-top: 5px; font-size: 11.5px; color: rgba(245, 237, 224, 0.78); }
+    .cine-rule { display: flex; align-items: center; gap: 10px; margin: 13px 0; color: var(--gold); font-size: 10px; opacity: 0.78; }
+    .cine-rule::before, .cine-rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(215, 178, 84, 0.45), transparent); }
+
+    .cine-film-ar { font-size: 20px; font-weight: 700; line-height: 1.45; color: var(--ivory); }
+    .cine-film-zh { margin-top: 4px; font-size: 12px; letter-spacing: 0.1em; color: var(--gold-bright); opacity: 0.88; }
+    .cine-subtag { margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+
+    .cine-pill {
+      margin-top: 12px; display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: rgba(215, 178, 84, 0.1); border: 1px solid rgba(215, 178, 84, 0.36);
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--gold-bright);
+    }
+
+    .iris-wrap {
+      position: relative; margin: 20px auto 0; width: 116px; height: 116px;
+      display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer;
+    }
+    .iris-svg { width: 116px; height: 116px; overflow: visible; filter: drop-shadow(0 0 18px rgba(215, 178, 84, 0.34)); }
+    .iris-core-glow {
+      position: absolute; width: 66px; height: 66px; border-radius: 50%;
+      background: radial-gradient(circle, #fff8de 0%, #f3cd74 42%, rgba(215, 178, 84, 0) 75%);
+      opacity: 0.16; transform: scale(0.5); transition: opacity 0.1s linear, transform 0.1s linear; pointer-events: none;
+    }
+    .iris-icon-center {
+      position: absolute; pointer-events: none; color: var(--gold-bright);
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); transition: opacity 0.2s ease;
+    }
+    .iris-hint { margin-top: 12px; font-size: 12px; line-height: 1.6; color: rgba(250, 232, 190, 0.88); }
+    .iris-hint-zh { font-size: 11px; letter-spacing: 0.08em; color: var(--muted); }
+
+    #projector-beam-overlay {
+      position: fixed; inset: 0; z-index: 45; pointer-events: none; opacity: 0;
+      background: radial-gradient(ellipse at 50% 42%, rgba(255, 244, 210, 0.96) 0%, rgba(242, 194, 102, 0.48) 38%, rgba(10, 7, 4, 0.92) 82%);
+      transition: opacity 0.45s ease;
+    }
+    #projector-beam-overlay.flash { opacity: 1; }
+
+    /* =====================================================================
+       ACT 3: ANIMATED FAIRY TALE (5 SCENES) -> REAL COUPLE PHOTOS (5 SCENES)
+       ===================================================================== */
+    #stage-film {
+      background: radial-gradient(ellipse at 50% 0%, #1c150c 0%, #070605 46%, #030202 100%);
+      padding: 0;
+    }
+
+    .theater-beam {
+      position: absolute; top: -12%; left: 50%; width: 140%; height: 55%; transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 0%, rgba(250, 224, 165, 0.12) 0%, rgba(215, 178, 84, 0.03) 45%, transparent 74%);
+      pointer-events: none; z-index: 1;
+    }
+
+    /* 10-Segment Reel Bar: 5 Gold Fairy-Tale Chapters + 5 Rose-Gold Couple Photos */
+    .film-progress {
+      position: absolute;
+      top: calc(15px + var(--safe-top));
+      left: 14px;
+      right: 54px;
+      display: flex;
+      gap: 4px;
+      z-index: 25;
+    }
+
+    .fp-seg {
+      flex: 1;
+      height: 2.5px;
+      border-radius: 99px;
+      background: rgba(250, 232, 190, 0.18);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .fp-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #caa042, #fff1c9);
+      transition: width 0.12s linear;
+    }
+
+    .fp-seg.real-part .fp-fill {
+      background: linear-gradient(90deg, #d48278, #ffe0d6);
+    }
+
+    .film-stage-col {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: calc(34px + var(--safe-top));
+      padding-bottom: calc(56px + var(--safe-bottom));
+    }
+
+    .photo-3d-scene {
+      position: relative;
+      width: calc(100% - 28px);
+      max-width: 368px;
+      aspect-ratio: 4 / 5;
+      max-height: 54dvh;
+      perspective: 1300px;
+    }
+
+    .photo-3d-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-3d-card.flippable { cursor: pointer; }
+    .photo-3d-card.flipped { transform: rotateY(180deg); }
+
+    .photo-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.86), 0 0 0 1px rgba(215, 178, 84, 0.28);
+    }
+
+    .photo-front { background: #0b0907; }
+
+    .sprocket-bar {
+      position: absolute; left: 0; right: 0; height: 16px;
+      display: flex; justify-content: space-around; align-items: center;
+      background: rgba(6, 5, 4, 0.92); z-index: 8; pointer-events: none;
+    }
+    .sprocket-bar.top { top: 0; }
+    .sprocket-bar.bottom { bottom: 0; }
+
+    .sp-hole {
+      width: 12px; height: 7px; border-radius: 1.5px;
+      background: rgba(250, 232, 190, 0.13); border: 1px solid rgba(215, 178, 84, 0.18);
+    }
+
+    .photo-viewport {
+      position: absolute;
+      inset: 16px 0;
+      overflow: hidden;
+      background: #0b0907;
+    }
+
+    .photo-bg-blur {
+      position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px);
+      object-fit: cover; filter: blur(22px) brightness(0.36) saturate(1.15);
+      opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+    }
+    .photo-bg-blur.show { opacity: 1; }
+
+    .scene-media {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      filter: contrast(1.03) saturate(1.05) brightness(0.99);
+      transform-origin: center center; will-change: transform;
+    }
+
+    .scene-media.landscape-fit {
+      object-fit: contain;
+      padding: 46px 6px 42px;
+      filter: contrast(1.03) saturate(1.05) brightness(1) drop-shadow(0 12px 28px rgba(0, 0, 0, 0.78));
+    }
+
+    .scene-media.anim-pan-zoom { animation: panZoom 11s ease-out forwards; }
+    .scene-media.anim-pan-right { animation: panRight 11s ease-out forwards; }
+    .scene-media.anim-pan-up { animation: panUp 11s ease-out forwards; }
+    .scene-media.anim-gentle { animation: panGentle 9s ease-out forwards; }
+
+    @keyframes panZoom {
+      0% { transform: scale(1.02) translate3d(0, 0, 0); }
+      100% { transform: scale(1.11) translate3d(-1.2%, -1%, 0); }
+    }
+    @keyframes panRight {
+      0% { transform: scale(1.08) translate3d(-2%, 0, 0); }
+      100% { transform: scale(1.04) translate3d(2%, -1%, 0); }
+    }
+    @keyframes panUp {
+      0% { transform: scale(1.09) translate3d(0, 2%, 0); }
+      100% { transform: scale(1.03) translate3d(0, -2%, 0); }
+    }
+    @keyframes panGentle {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.045); }
+    }
+
+    /* Live 60fps Animated Storytelling VFX Canvas (Stardust, Dawn, Rain, Jade, Lanterns) */
+    #tale-vfx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Warm 35mm Optical Amber Film-Burn Transition */
+    .film-burn-flash {
+      position: absolute; inset: 0; pointer-events: none; z-index: 9; opacity: 0;
+      background: radial-gradient(circle at 22% 30%, rgba(255, 178, 76, 0.95) 0%, rgba(235, 96, 38, 0.65) 42%, rgba(255, 240, 200, 0.88) 100%);
+      mix-blend-mode: screen;
+    }
+    .film-burn-flash.burning { animation: burnSplice 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes burnSplice { 0% { opacity: 0; } 25% { opacity: 0.92; } 100% { opacity: 0; } }
+
+    .reel-header-overlay {
+      position: absolute;
+      top: 16px; left: 0; right: 0; padding: 10px 14px 22px;
+      background: linear-gradient(180deg, rgba(5, 4, 3, 0.86) 0%, rgba(5, 4, 3, 0.36) 66%, transparent 100%);
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.13em;
+      color: rgba(250, 232, 190, 0.94); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      z-index: 7; pointer-events: none;
+    }
+
+    .rec-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #e96c45; box-shadow: 0 0 8px #e96c45; margin-right: 6px;
+      animation: recPulse 1.4s ease-in-out infinite;
+    }
+    .rec-dot.tale-mode { background: #f3d27a; box-shadow: 0 0 10px #f3d27a; }
+    @keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .scene-corner-pill {
+      position: absolute; right: 12px; bottom: 24px; z-index: 8;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(10, 8, 6, 0.74); border: 1px solid rgba(215, 178, 84, 0.52);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-bright); font-size: 10.5px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55); pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .scene-corner-pill.hidden { opacity: 0; }
+
+    /* Fairy Tale -> Reality Intertitle Card */
+    .bridge-card {
+      position: absolute;
+      inset: 0;
+      z-index: 32;
+      background: radial-gradient(ellipse at 50% 45%, #1d140c 0%, #060504 70%, #030202 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 26px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+    .bridge-card.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .bridge-kicker {
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+    .bridge-ar {
+      font-size: 23px;
+      line-height: 1.85;
+      color: var(--ivory);
+      max-width: 332px;
+      text-shadow: 0 0 24px rgba(215, 178, 84, 0.25);
+    }
+    .bridge-zh {
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.9;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      max-width: 342px;
+    }
+
+    /* Back Face: Secret Postcard Letter on Couple Photos */
+    .photo-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 85% 15%, rgba(215, 178, 84, 0.16) 0%, transparent 45%),
+        linear-gradient(160deg, #1d1711 0%, #120e0a 58%, #0b0806 100%);
+      padding: 20px 20px 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid rgba(215, 178, 84, 0.45);
+    }
+    .photo-back::before {
+      content: ""; position: absolute; inset: 8px;
+      border: 1px dashed rgba(215, 178, 84, 0.24); border-radius: 8px; pointer-events: none;
+    }
+    .postcard-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(215, 178, 84, 0.2); }
+    .postcard-stamp { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; color: var(--gold); }
+    .postcard-postmark { padding: 3px 8px; border: 1px solid rgba(215, 178, 84, 0.42); border-radius: 4px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.1em; color: var(--gold-bright); }
+    .postcard-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 12px 2px; text-align: center; }
+    .secret-ar { font-size: 17.5px; line-height: 1.85; color: var(--ivory); }
+    .secret-zh { font-size: 12px; line-height: 1.75; letter-spacing: 0.05em; color: rgba(215, 178, 84, 0.88); }
+    .postcard-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid rgba(215, 178, 84, 0.16); font-size: 10.5px; color: var(--muted); }
+
+    /* Subtitles */
+    .film-subs {
+      width: 100%;
+      max-width: 374px;
+      min-height: 128px;
+      padding: 13px 16px 6px;
+      text-align: center;
+    }
+    .sub-ar {
+      font-size: 16.5px;
+      line-height: 1.72;
+      color: #faf0dc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .sub-zh {
+      margin-top: 6px;
+      font-size: 11.8px;
+      line-height: 1.68;
+      letter-spacing: 0.05em;
+      color: rgba(215, 178, 84, 0.88);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.8s ease 0.12s, transform 0.8s ease 0.12s;
+    }
+    .film-subs.visible .sub-ar,
+    .film-subs.visible .sub-zh { opacity: 1; transform: translateY(0); }
+
+    .film-nav {
+      position: absolute;
+      bottom: calc(14px + var(--safe-bottom));
+      left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px;
+      width: max-content; z-index: 25;
+    }
+
+    .nav-pill {
+      direction: ltr;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(15, 12, 9, 0.72); border: 1px solid rgba(215, 178, 84, 0.3);
+      color: var(--gold-bright); border-radius: 999px; padding: 6px 14px;
+      font-size: 11.5px; white-space: nowrap; cursor: pointer;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .nav-pill:active { transform: scale(0.94); }
+
+    /* =====================================================================
+       ACT 4A: TRIBUTE & SWIPE-UP MOROCCAN FILIGREE WISH LANTERN
+       ===================================================================== */
+    #stage-lantern {
+      background: radial-gradient(ellipse at 50% 72%, #24160b 0%, #09070a 56%, #030408 100%);
+      justify-content: space-between;
+      padding-top: calc(64px + var(--safe-top));
+      padding-bottom: calc(24px + var(--safe-bottom));
+    }
+
+    .tribute-top { max-width: 344px; text-align: center; z-index: 4; }
+    .tribute-tag { font-size: 11px; color: var(--gold-deep); margin-bottom: 12px; }
+    .tribute-ar { font-size: 18px; line-height: 1.85; color: var(--ivory); }
+    .tribute-zh { margin-top: 10px; font-size: 12.5px; line-height: 1.85; letter-spacing: 0.06em; color: rgba(215, 178, 84, 0.88); }
+    .tribute-hero {
+      margin-top: 16px; font-size: 29px; font-weight: 700; line-height: 1.35;
+      background: linear-gradient(180deg, #fff9ea 0%, #edd18a 58%, #a67d2a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .tribute-sign { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+    .lantern-dock { position: relative; display: flex; flex-direction: column; align-items: center; z-index: 8; touch-action: none; }
+    .lantern-obj {
+      position: relative; width: 112px; height: 146px; display: flex; align-items: center; justify-content: center;
+      cursor: grab; will-change: transform, opacity; animation: lanternFloat 3.4s ease-in-out infinite;
+    }
+    .lantern-obj.dragging { animation: none; cursor: grabbing; }
+    .lantern-obj.rising {
+      animation: none;
+      transition: transform 1.25s cubic-bezier(0.22, 0.8, 0.32, 1), opacity 1.15s ease-in;
+      transform: translate3d(0, -520px, 0) scale(0.32) !important;
+      opacity: 0 !important; pointer-events: none;
+    }
+    @keyframes lanternFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    .lantern-aura {
+      position: absolute; width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 214, 128, 0.42) 0%, rgba(215, 146, 56, 0.14) 45%, transparent 72%);
+      pointer-events: none; animation: auraBreath 2.6s ease-in-out infinite;
+    }
+    @keyframes auraBreath { 0%, 100% { opacity: 0.75; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.1); } }
+    .lantern-hint { margin-top: 8px; text-align: center; font-size: 11.5px; line-height: 1.65; color: rgba(250, 232, 190, 0.85); }
+    .lantern-up-arrow { display: inline-block; margin-bottom: 2px; color: var(--gold-bright); animation: arrowUp 1.5s ease-in-out infinite; }
+    @keyframes arrowUp { 0%, 100% { transform: translateY(2px); opacity: 0.45; } 50% { transform: translateY(-5px); opacity: 1; } }
+
+    /* =====================================================================
+       ACT 4B: CASABLANCA 2027 ATLANTIC FIREWORKS + FLOATING BLESSINGS
+       ===================================================================== */
+    #stage-fireworks { padding: 0; background: #030610; }
+    #fireworks-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation; }
+
+    .fw-top {
+      position: absolute; top: calc(56px + var(--safe-top)); left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 20px; z-index: 6; pointer-events: none; transition: opacity 0.5s ease;
+    }
+    .fw-top.clean { opacity: 0; }
+    .fw-kicker { font-size: 11px; color: rgba(250, 232, 190, 0.82); }
+    .fw-hero {
+      margin-top: 5px; font-family: var(--font-serif); font-size: 46px; font-weight: 700;
+      letter-spacing: 0.14em; line-height: 1;
+      background: linear-gradient(180deg, #fffaf0 0%, #f1d389 55%, #b38630 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 24px rgba(215, 178, 84, 0.36));
+    }
+    .fw-wish-ar { margin-top: 9px; font-size: 16.5px; line-height: 1.5; color: rgba(250, 242, 228, 0.95); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9); }
+    .fw-wish-zh { margin-top: 3px; font-size: 12px; letter-spacing: 0.08em; color: rgba(244, 226, 184, 0.86); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); }
+    .fw-cd {
+      margin-top: 12px; padding: 6px 16px; border-radius: 999px;
+      background: rgba(8, 12, 24, 0.58); border: 1px solid rgba(215, 178, 84, 0.34);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      font-size: 12px; color: var(--gold-bright); white-space: nowrap;
+    }
+
+    .sky-blessing {
+      position: absolute; z-index: 9; pointer-events: none;
+      transform: translate(-50%, -50%); text-align: center; white-space: nowrap;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(8, 11, 22, 0.6); border: 1px solid rgba(215, 178, 84, 0.4);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 0 20px rgba(215, 178, 84, 0.25);
+      animation: floatWish 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .sky-blessing .b-ar { display: block; font-size: 14px; color: #fff6de; }
+    .sky-blessing .b-zh { display: block; font-size: 10px; letter-spacing: 0.08em; color: var(--gold); }
+    @keyframes floatWish {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.88); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1); }
+      78% { opacity: 0.95; transform: translate(-50%, -110%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(0.96); }
+    }
+
+    .fw-bottom {
+      position: absolute; bottom: calc(18px + var(--safe-bottom)); left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; pointer-events: none;
+    }
+    .fw-hint { padding: 0 18px; text-align: center; font-size: 11px; color: rgba(250, 232, 190, 0.72); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95); transition: opacity 0.4s ease; }
+    .fw-btns { display: flex; gap: 10px; pointer-events: auto; }
+    .fw-btn {
+      padding: 7px 15px; border-radius: 999px; background: rgba(8, 12, 24, 0.64);
+      border: 1px solid rgba(215, 178, 84, 0.34); color: var(--gold-bright);
+      font-size: 11.5px; white-space: nowrap; cursor: pointer;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .fw-btn:active { transform: scale(0.93); }
+
+    @media (max-height: 700px) {
+      .bp-iata { font-size: 36px; }
+      .bp-route { padding: 12px 0; }
+      .photo-3d-scene { max-height: 49dvh; }
+      .lantern-obj { width: 96px; height: 126px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="atmosphere-canvas"></canvas>
+    <div id="projector-beam-overlay"></div>
+
+    <!-- Floating Dual-City Heartbeat HUD -->
+    <div class="top-hud" id="top-hud">
+      <div class="dual-clock-pill">
+        <span><span class="tag">DYU</span> <strong id="clock-dyu">--:--</strong></span>
+        <span class="pulse-dot"></span>
+        <span><span class="tag">CMN</span> <strong id="clock-cmn">--:--</strong></span>
+      </div>
+    </div>
+
+    <!-- Top Right Sound Toggle -->
+    <div class="top-controls-right">
+      <button class="sound-btn" id="sound-btn" aria-label="Sound Toggle" title="声音开关">
+        <svg id="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="ico-off" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ===============================================================
+         ACT 1: 3D LIQUID-GOLD FOIL BOARDING PASS (DYU -> CMN · AZ523)
+         =============================================================== -->
+    <section class="stage active" id="stage-boarding">
+      <div class="bp-perspective">
+        <div class="bp-kicker-top"><span class="ar-ui">رحلة رأس السنة الخاصة</span> · 跨年专属航班</div>
+
+        <div class="bp-card-3d" id="bp-card-3d">
+          <div class="bp-main" id="bp-main">
+            <div class="bp-foil-glint"></div>
+            <svg class="bp-watermark" viewBox="0 0 200 200" fill="none" stroke="#f5d98e" stroke-width="1">
+              <circle cx="100" cy="100" r="88" stroke-dasharray="3 4" />
+              <circle cx="100" cy="100" r="68" />
+              <rect x="44" y="44" width="112" height="112" />
+              <rect x="44" y="44" width="112" height="112" transform="rotate(45 100 100)" />
+              <circle cx="100" cy="100" r="34" />
+              <path d="M100 12 L100 188 M12 100 L188 100 M38 38 L162 162 M162 38 L38 162" opacity="0.55" />
+            </svg>
+
+            <div class="bp-head">
+              <div class="bp-brand">
+                <div class="bp-crest">✦</div>
+                <span class="bp-brand-txt">AZ AIRLINES · NOSTALGIA</span>
+              </div>
+              <span class="bp-badge">FIRST CLASS</span>
+            </div>
+
+            <div class="bp-route">
+              <div class="bp-col">
+                <div class="bp-iata">DYU</div>
+                <div class="bp-city-en">DUSHANBE</div>
+                <div class="bp-city-bi"><span class="ar-ui">دوشنبه</span> · 杜尚别</div>
+              </div>
+
+              <div class="bp-mid">
+                <svg class="bp-arc-svg" viewBox="0 0 86 28">
+                  <defs>
+                    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#8f6d28" />
+                      <stop offset="50%" stop-color="#fae8be" />
+                      <stop offset="100%" stop-color="#d7b254" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M 4 22 Q 43 -4 82 22" fill="none" stroke="url(#arcGrad)" stroke-width="1.3" stroke-dasharray="3 3" />
+                  <circle cx="4" cy="22" r="2.3" fill="#d7b254" />
+                  <circle cx="82" cy="22" r="2.3" fill="#fae8be" />
+                  <text x="43" y="13" text-anchor="middle" fill="#fae8be" font-size="11">✈</text>
+                </svg>
+                <div class="bp-km">6,680 KM</div>
+                <div class="bp-diff"><span class="ar-ui">فارق 5 ساعات</span> · 5h</div>
+              </div>
+
+              <div class="bp-col right">
+                <div class="bp-iata">CMN</div>
+                <div class="bp-city-en">CASABLANCA</div>
+                <div class="bp-city-bi"><span class="ar-ui">الدار البيضاء</span> · 卡萨布兰卡</div>
+              </div>
+            </div>
+
+            <div class="bp-grid">
+              <div class="m-cell">
+                <span class="m-lbl">FLIGHT · <span class="ar-ui">الرحلة</span></span>
+                <span class="m-val gold">AZ523</span>
+              </div>
+              <div class="m-cell">
+                <span class="m-lbl">DATE · <span class="ar-ui">التاريخ</span></span>
+                <span class="m-val">31 DEC 2026</span>
+              </div>
+              <div class="m-cell r">
+                <span class="m-lbl">SEAT · <span class="ar-ui">المقعد</span></span>
+                <span class="m-val">01A</span>
+              </div>
+              <div class="m-cell">
+                <span class="m-lbl">GATE · <span class="ar-ui">البوابة</span></span>
+                <span class="m-val">NY2027</span>
+              </div>
+              <div class="m-cell">
+                <span class="m-lbl">TIME · <span class="ar-ui">الموعد</span></span>
+                <span class="m-val">23:59</span>
+              </div>
+              <div class="m-cell r">
+                <span class="m-lbl">SINCE · <span class="ar-ui">منذ</span></span>
+                <span class="m-val gold">25.05.23</span>
+              </div>
+            </div>
+
+            <div class="bp-foot">
+              <div>
+                <span class="m-lbl">PASSENGER · <span class="ar-ui">المسافرة</span></span>
+                <div class="bp-pax">AYA · <span class="ar">آية</span></div>
+              </div>
+              <div class="bp-note">
+                <span class="ar-ui">من دوشنبه إلى قلبكِ</span><br />从杜尚别飞向你
+              </div>
+            </div>
+          </div>
+
+          <svg class="saw-top" id="saw-top" viewBox="0 0 356 11" preserveAspectRatio="none"></svg>
+
+          <div class="tear-track" id="tear-track" role="slider" aria-label="اسحبي لتمزيق القسيمة · 滑动撕开副券" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="notch l"></div>
+            <div class="notch r"></div>
+            <svg class="perf-line-svg" id="perf-line-svg" viewBox="0 0 320 14" preserveAspectRatio="none"></svg>
+            <div class="tear-knob" id="tear-knob">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 6 15 12 9 18"></polyline>
+              </svg>
+            </div>
+            <canvas class="tear-canvas" id="tear-canvas"></canvas>
+          </div>
+
+          <div class="stub-shell" id="stub-shell">
+            <svg class="saw-bottom" id="saw-bottom" viewBox="0 0 356 11" preserveAspectRatio="none"></svg>
+            <div class="bp-stub">
+              <div class="stub-row">
+                <div>
+                  <div class="stub-title">STUB · AZ523 · DYU ✈ CMN</div>
+                  <div class="stub-sub">6,680 KM · <span class="ar-ui">لآية فقط</span> · 2027</div>
+                </div>
+                <div class="barcode" id="bp-barcode"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tear-prompt" id="tear-prompt">
+          <span class="ar-ui">اسحبي لتمزيق القسيمة</span> · 滑动撕开副券 <span class="chev">›››</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         INTERLUDE: REAL 3D ROTATING STARRY EARTH GLOBE (DYU -> CMN)
+         =============================================================== -->
+    <section class="stage" id="stage-globe">
+      <canvas id="globe-canvas"></canvas>
+      <div class="globe-hud">
+        <div class="globe-km" id="globe-km">6,680 KM</div>
+        <div class="globe-ar ar" id="globe-ar">نقطع 6,680 كم وفارق 5 ساعات نحو داركِ البيضاء</div>
+        <div class="globe-zh" id="globe-zh">跨越 6,680 公里与 5 小时时差，AZ523 正飞往卡萨布兰卡</div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         ACT 2: AYA'S CINEMA — PRESS & HOLD BRASS PROJECTOR IRIS
+         =============================================================== -->
+    <section class="stage" id="stage-cinema-door">
+      <div class="cinema-invite">
+        <div class="cine-kicker">★ <span class="ar-ui">فيلم رسوم متحركة خاص · 35MM</span> ★</div>
+        <h1 class="cine-marquee">AYA'S CINEMA</h1>
+        <div class="cine-subloc"><span class="ar-ui">الدار البيضاء · المغرب</span> · CASABLANCA</div>
+
+        <div class="cine-rule">✦ ✦ ✦</div>
+
+        <div class="cine-film-ar ar">« الأميرة المغربية والأمير الصيني »</div>
+        <div class="cine-film-zh">《 摩洛哥公主与中国王子 》</div>
+        <div class="cine-subtag"><span class="ar-ui">قصة متحركة مع موسيقى أصلية + صورنا الحقيقية</span><br />原创手绘动画配乐 + 你们的 5 张真实合照</div>
+
+        <div class="cine-pill">
+          <span class="ar-ui">العرض</span>
+          <strong>2026.12.31 23:59</strong>
+          <span>·</span>
+          <span>SEAT A523</span>
+        </div>
+
+        <div class="iris-wrap" id="iris-btn" role="button" aria-label="اضغطي مطولاً لتشغيل العرض · 长按点亮放映机">
+          <div class="iris-core-glow" id="iris-glow"></div>
+          <svg class="iris-svg" viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="brassRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff4d2" />
+                <stop offset="50%" stop-color="#d7b254" />
+                <stop offset="100%" stop-color="#7c5b1c" />
+              </linearGradient>
+              <clipPath id="irisClip"><circle cx="60" cy="60" r="42" /></clipPath>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="rgba(16,6,8,0.85)" stroke="url(#brassRing)" stroke-width="1.6" />
+            <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(215,178,84,0.28)" stroke-width="1" stroke-dasharray="3 4" />
+            <circle id="iris-progress" cx="60" cy="60" r="54" fill="none" stroke="#fae8be" stroke-width="2.8"
+              stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3" transform="rotate(-90 60 60)" />
+            <g id="iris-blades" clip-path="url(#irisClip)"></g>
+            <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(215,178,84,0.55)" stroke-width="1.2" />
+          </svg>
+          <span class="iris-icon-center" id="iris-label">HOLD</span>
+        </div>
+
+        <div class="iris-hint"><span class="ar-ui">اضغطي مطولاً لإضاءة جهاز العرض</span></div>
+        <div class="iris-hint-zh">长按黄铜光圈，开启童话放映（请打开声音）</div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         ACT 3: ANIMATED FAIRY TALE (5 SCENES) -> REAL COUPLE PHOTOS (5 SCENES)
+         =============================================================== -->
+    <section class="stage" id="stage-film">
+      <div class="theater-beam"></div>
+      <div class="film-progress" id="film-progress"></div>
+
+      <!-- Magical Bridge Intertitle between Fairy Tale & Real Couple Photos -->
+      <div class="bridge-card" id="bridge-card">
+        <div class="bridge-kicker">✦ <span class="ar-ui">حين تصبح الحكاية حقيقة</span> · 当童话照进现实 ✦</div>
+        <div class="bridge-ar ar">«لكن هذه ليست مجرد قصة خيالية...<br />لأن أميرتي المغربية حقيقية،<br />واسمها آية.»</div>
+        <div class="bridge-zh">「可这从来不是一个虚构的童话……<br />我的摩洛哥公主真实存在，她的名字叫阿雅。」</div>
+      </div>
+
+      <div class="film-stage-col">
+        <div class="photo-3d-scene">
+          <div class="photo-3d-card" id="photo-card">
+            <div class="photo-face photo-front">
+              <div class="sprocket-bar top" id="sp-top"></div>
+              <div class="reel-header-overlay">
+                <span><span class="rec-dot tale-mode" id="rec-dot"></span><span id="reel-code">CHAPTER I · FAIRY TALE</span></span>
+                <span class="ar-ui" id="reel-title">الأميرة والأمير</span>
+              </div>
+
+              <div class="photo-viewport">
+                <img class="photo-bg-blur" id="couple-photo-bg" alt="" aria-hidden="true" />
+                <img class="scene-media" id="scene-media" alt="Aya and Zhu Story" />
+                <canvas id="tale-vfx-canvas"></canvas>
+                <div class="film-burn-flash" id="film-burn"></div>
+              </div>
+
+              <div class="scene-corner-pill hidden" id="corner-pill">↻ <span class="ar-ui">اقلبي الصورة</span> · 翻面看信</div>
+              <div class="sprocket-bar bottom" id="sp-bottom"></div>
+            </div>
+
+            <!-- BACK FACE: Intimate Postcard Letter (Real Couple Photos) -->
+            <div class="photo-face photo-back">
+              <div class="postcard-head">
+                <span class="postcard-stamp">DYU ✈ CMN · AZ523</span>
+                <span class="postcard-postmark" id="back-date">2025.05.23</span>
+              </div>
+              <div class="postcard-body">
+                <div class="secret-ar ar" id="secret-ar"></div>
+                <div class="secret-zh" id="secret-zh"></div>
+              </div>
+              <div class="postcard-foot">
+                <span class="ar-ui">من جو إلى آية</span>
+                <span>↻ <span class="ar-ui">العودة للصورة</span> · 返回</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="film-subs" id="film-subs">
+          <div class="sub-ar ar" id="sub-ar"></div>
+          <div class="sub-zh" id="sub-zh"></div>
+        </div>
+      </div>
+
+      <div class="film-nav">
+        <button class="nav-pill" id="btn-prev">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span class="ar-ui">السابق</span>
+        </button>
+        <button class="nav-pill" id="btn-play"><span class="ar-ui">إيقاف</span></button>
+        <button class="nav-pill" id="btn-next">
+          <span class="ar-ui">التالي</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         ACT 4A: TRIBUTE & SWIPE-UP MOROCCAN FILIGREE WISH LANTERN
+         =============================================================== -->
+    <section class="stage" id="stage-lantern">
+      <div class="tribute-top">
+        <div class="tribute-tag"><span class="ar-ui">النهاية · منذ 2025.05.23 · الدار البيضاء</span></div>
+        <div class="tribute-ar ar">«من بين كل مدن العالم، أحمد الله أن قدرنا التقى في 23 مايو 2025.<br />الصعوبات ستجعلني أتمسك بكِ أكثر — حتى أتزوجكِ إن شاء الله.»</div>
+        <div class="tribute-zh">「因为你，朝霞有了颜色，夜空有了光。<br />我的初心，我往后余生所有的温柔，都只给你。」</div>
+        <div class="tribute-hero ar">عيني عليكِ دائماً يا آية</div>
+        <div class="tribute-sign"><span class="ar-ui">المحب لكِ للأبد، جو هاو وي</span> · 永远爱你的朱浩玮</div>
+      </div>
+
+      <div class="lantern-dock" id="lantern-dock">
+        <div class="lantern-obj" id="lantern-obj" role="button" aria-label="اسحبي الفانوس للأعلى لإضاءة 2027 · 上滑放飞星灯">
+          <div class="lantern-aura"></div>
+          <svg width="92" height="134" viewBox="0 0 92 134" fill="none">
+            <defs>
+              <radialGradient id="lanternFlame" cx="50%" cy="54%" r="50%">
+                <stop offset="0%" stop-color="#fffdf2" />
+                <stop offset="45%" stop-color="#ffd576" />
+                <stop offset="100%" stop-color="#c97926" />
+              </radialGradient>
+              <linearGradient id="lanternMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fae5b2" />
+                <stop offset="50%" stop-color="#c89a3e" />
+                <stop offset="100%" stop-color="#6b4b16" />
+              </linearGradient>
+            </defs>
+            <circle cx="46" cy="10" r="6" stroke="url(#lanternMetal)" stroke-width="2" />
+            <path d="M46 16 C58 24 68 34 68 44 L24 44 C24 34 34 24 46 16 Z" fill="#1e130a" stroke="url(#lanternMetal)" stroke-width="1.8" />
+            <path d="M24 44 L68 44 L63 102 L29 102 Z" fill="url(#lanternFlame)" stroke="url(#lanternMetal)" stroke-width="2" />
+            <path d="M46 44 L46 102 M26 60 L66 60 M28 84 L64 84 M25 46 L65 84 M67 46 L27 84 M27 64 L63 100 M65 64 L29 100" stroke="#2c190a" stroke-width="1.4" opacity="0.72" />
+            <path d="M46 50 C54 58 56 68 55 96 L37 96 C36 68 38 58 46 50 Z" fill="rgba(255,250,224,0.34)" stroke="#42260f" stroke-width="1.2" />
+            <path d="M29 102 L63 102 L46 120 Z" fill="#1c1209" stroke="url(#lanternMetal)" stroke-width="1.8" />
+            <circle cx="46" cy="124" r="3" fill="#e6c068" />
+          </svg>
+        </div>
+
+        <div class="lantern-hint" id="lantern-hint">
+          <div class="lantern-up-arrow">▲</div>
+          <div><span class="ar-ui">اسحبي الفانوس للأعلى أو المسيه لإضاءة 2027</span></div>
+          <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">向上放飞摩洛哥星灯，点亮卡萨布兰卡 2027 烟花</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         ACT 4B: CASABLANCA 2027 ATLANTIC FIREWORKS + FLOATING BLESSINGS
+         =============================================================== -->
+    <section class="stage" id="stage-fireworks">
+      <canvas id="fireworks-canvas"></canvas>
+
+      <div class="fw-top" id="fw-top">
+        <div class="fw-kicker">DYU ✈ CMN · <span class="ar-ui">وصلت الرحلة AZ523</span></div>
+        <div class="fw-hero">HELLO 2027</div>
+        <div class="fw-wish-ar ar">سنة جديدة سعيدة يا آية · بارك الله في طريقنا إن شاء الله</div>
+        <div class="fw-wish-zh">新年快乐，阿雅 · 愿 2027 每一个夜晚都有烟花与你</div>
+        <div class="fw-cd" id="fw-cd">2027 · --:--:--</div>
+      </div>
+
+      <div class="fw-bottom">
+        <div class="fw-hint" id="fw-hint"><span class="ar-ui">المسي السماء لإطلاق الألعاب النارية والأمنيات</span> · 轻触夜空放烟花并解锁祈愿</div>
+        <div class="fw-btns">
+          <button class="fw-btn" id="btn-clean"><span class="ar-ui">عرض صافٍ</span> · 纯净</button>
+          <button class="fw-btn" id="btn-replay"><span class="ar-ui">إعادة</span> · 重温</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       10-CHAPTER FILM TIMELINE:
+       PART I (5 Scenes): Original Animated Fairy Tale — The Moroccan Princess & The Chinese Prince
+       MAGIC BRIDGE: "But this is no fairy tale — my Moroccan princess is real, and her name is Aya."
+       PART II (5 Scenes): ONLY Their 5 Real Couple Photos + 3D Flip Secret Postcard Letters!
+       ========================================================================= */
+    const FILM_SCENES = [
+      // --- PART I: ANIMATED FAIRY TALE (5 HAND-PAINTED LIVING SCENES) ---
+      {
+        kind: 'tale',
+        code: 'TALE 01 / 05',
+        title: 'مملكتان تحت سماء واحدة',
+        image: './assets/tale1.jpg',
+        pos: 'center center',
+        anim: 'anim-pan-zoom',
+        vfx: 'stardust',
+        minMs: 8600,
+        ar: 'كان يا ما كان في 23 مايو 2025... أميرة مغربية لا تقوى حتى على إيذاء نملة صغيرة، وأمير صيني خلف الجبال الثلجية، جمع الله بينهما بجسر من النجوم.',
+        zh: '在 2025 年 5 月 23 日……大西洋畔住着一位连小蚂蚁都不忍伤害的摩洛哥公主，遥远的东方雪山下住着一位中国王子，星河替他们搭起了一座桥。'
+      },
+      {
+        kind: 'tale',
+        code: 'TALE 02 / 05',
+        title: 'ليالٍ بلا نوم حتى الفجر',
+        image: './assets/tale2.jpg',
+        pos: 'center 42%',
+        anim: 'anim-pan-up',
+        vfx: 'dawn',
+        minMs: 8600,
+        ar: 'حين كان الأمير في الصين، كانت الأميرة ترفض النوم وتسهر بجانب نافذتها تنتظره حتى الفجر، وتضحك حين يلحّ عليها أن تنام وهو يقول: «أنا لا أجبركِ!»',
+        zh: '王子还在中国时，摩洛哥公主常常彻夜不眠，守在窗边一直等他到天亮；每当王子心疼地催她睡觉、又辩解“我才没逼你”时，她总笑着欺负他。'
+      },
+      {
+        kind: 'tale',
+        code: 'TALE 03 / 05',
+        title: 'الركض تحت المطر في المارينا',
+        image: './assets/tale3.jpg',
+        pos: 'center 32%',
+        anim: 'anim-pan-right',
+        vfx: 'rain',
+        minMs: 8600,
+        ar: 'عبر الأمير الصيني البحار دون أن يشكو تعباً، حتى التقيا في المارينا. وحين انهمر المطر الغزير، ركضا معاً وهما يضحكان كأن العالم توقف لأجلهما.',
+        zh: '中国王子跨越万里山海奔向她的城，从未喊过一句累。在卡萨布兰卡的 Marina，倾盆大雨落下时，他们牵着手在雨中笑着奔跑。'
+      },
+      {
+        kind: 'tale',
+        code: 'TALE 04 / 05',
+        title: 'اليشم الصادق والملاذ الآمن',
+        image: './assets/tale4.jpg',
+        pos: 'center 35%',
+        anim: 'anim-pan-zoom',
+        vfx: 'jade',
+        minMs: 8600,
+        ar: 'لم تطلب الأميرة قصوراً ولا ذهب الدنيا، بل فهمت القيمة الصادقة في اليشم. فأقسم الأمير ألا تحزن وحدها أبداً، وأن يحمي قلبها الرقيق ما حيِي.',
+        zh: '公主从不贪恋浮华，读懂了玉佩背后沉甸甸的真心。王子起誓：从此绝不让她再独自委屈流泪，要用一生守护她柔软的心。'
+      },
+      {
+        kind: 'tale',
+        code: 'TALE 05 / 05',
+        title: 'عهدنا تحت نجوم الدار البيضاء',
+        image: './assets/tale5.jpg',
+        pos: 'center 38%',
+        anim: 'anim-pan-up',
+        vfx: 'lanterns',
+        minMs: 8600,
+        ar: 'تحت سماء الدار البيضاء، رفعا أمنياتهما إلى الله... بالصبر والرزق، يبنيان بيتاً دافئاً يختاران ألوانه معاً، حتى يوم زواجهما إن شاء الله.',
+        zh: '在卡萨布兰卡的漫天星灯下，他们向安拉许下约定：怀着耐心与信任，一起去建一座共同挑选颜色的家，直到水到渠成，insha\'Allah。'
+      },
+
+      // --- PART II: ONLY THEIR 5 REAL COUPLE PHOTOS (ENTERS ON 00:59 CLIMAX!) ---
+      {
+        kind: 'real',
+        code: 'REAL 01 / 05 · AZ523',
+        title: 'لقاءنا في الدار البيضاء',
+        date: '2025.05.23 → 2026',
+        image: './assets/c1.jpg',
+        pos: 'center 26%',
+        anim: 'anim-pan-zoom',
+        vfx: 'none',
+        minMs: 5600,
+        ar: 'أنتِ أميرتي الحقيقية يا آية — من 23 مايو 2025 حتى الوقوف معكِ هنا، كل كيلومتر كان يستحق.',
+        zh: '你就是我真实的摩洛哥公主，阿雅——从 2025.05.23 到此刻站在你身旁，每一公里都值得。',
+        secretAr: '«أفكر كثيراً... لو فاتني يوم 23 مايو 2025، لربما لم ألتقِ أبداً بفتاة بهذا اللطف والطيبة. كل رسالة منكِ تضيء سمائي فوراً.»',
+        secretZh: '“我曾想过许多次，如果 2025.05.23 错过了，也许再也遇不到这么善良可爱的你。每次看到你的消息，就像一束光叮地照亮了我的天。”'
+      },
+      {
+        kind: 'real',
+        code: 'REAL 02 / 05 · GOLDEN HOUR',
+        title: 'شمس العصر معكِ',
+        date: 'MARINA & RAIN',
+        image: './assets/c2.jpg',
+        pos: 'center 22%',
+        anim: 'anim-pan-zoom',
+        vfx: 'none',
+        minMs: 5600,
+        ar: 'انعكاسنا في شمس الدار البيضاء الذهبية — معكِ تصبح أبسط الثواني أجمل من أي فيلم.',
+        zh: '卡萨布兰卡午后橱窗里的金色倒影——有你在身边，最普通的瞬间也胜过所有电影。',
+        secretAr: '«لن أنسى أبداً ذلك اليوم الجميل في المارينا، ولا المطر المنهمر علينا ونحن نركض ونضحك معاً. علّمتني أن أجمل الأوقات أبسطها بجانبكِ.»',
+        secretZh: '“我永远不会忘记 Marina 那天，还有倾盆大雨里我们笑着奔跑的样子——和你在一起，连最平凡的瞬间都完美得像电影。”'
+      },
+      {
+        kind: 'real',
+        code: 'REAL 03 / 05 · EVERYDAY',
+        title: 'تفاصيلنا اليومية',
+        date: 'ALWAYS HERE',
+        image: './assets/c3.jpg',
+        pos: 'center center',
+        landscape: true,
+        anim: 'anim-gentle',
+        vfx: 'none',
+        minMs: 5600,
+        ar: 'أحب التسوق معكِ، ومقالبكِ اللطيفة، وسهركِ لأجلي — وأقبل أن تضايقينني العمر كله.',
+        zh: '喜欢和你一起逛超市、被你调皮恶作剧、也心疼你为了等我熬到天亮——我愿意被你欺负一辈子。',
+        secretAr: '«حين يهدأ بريق البدايات، ما يبقى هو الحب الحقيقي. حتى حين تمزحين وتضايقينني أو تشعرين بالتعب — أنا هنا دائماً، ولن أذهب إلى أي مكان.»',
+        secretZh: '“当新鲜感归于平淡，留下来的才是真爱。无论你调皮欺负我，还是安静不说话，我都在，哪儿也不会去。”'
+      },
+      {
+        kind: 'real',
+        code: 'REAL 04 / 05 · SAFE HARBOR',
+        title: 'ملاذي الآمن',
+        date: 'THE JADE & HEART',
+        image: './assets/c4.jpg',
+        pos: 'center center',
+        landscape: true,
+        anim: 'anim-gentle',
+        vfx: 'none',
+        minMs: 5600,
+        ar: 'ابتسامتكِ هي الميناء الآمن الذي أعود إليه من ضجيج العالم — لن تبتعدي عن قلبي لحظة.',
+        zh: '你的笑容是我在这个喧嚣世界里可以安心降落的港湾，往后所有的温柔都只给你。',
+        secretAr: '«قلبكِ رقيق جداً، ولم يكن الماضي عادلاً معكِ. من الآن فصاعداً، لا تحملي أي ألم وحدكِ؛ هاتفي مفتوح لكِ دائماً، وسأحميكِ ما حييت.»',
+        secretZh: '“不是你的善良害了你，是这世界有时配不上你的温柔。从今往后别再一个人扛下任何害怕，我的手机永远为你开着，我会用生命保护你。”'
+      },
+      {
+        kind: 'real',
+        code: 'REAL 05 / 05 · INSHA\'ALLAH',
+        title: 'مستقبلنا معاً',
+        date: '2027 · INSHA\'ALLAH',
+        image: './assets/c5.jpg',
+        pos: 'center 22%',
+        anim: 'anim-pan-zoom',
+        vfx: 'none',
+        minMs: 6200,
+        ar: 'ننتظر بصبر وثقة في الله... وحين ينضج كل شيء، ذلك هو يوم زواجنا إن شاء الله.',
+        zh: '我们只需怀着耐心与信任，等一切水到渠成的那天，就是我娶你回家的时候，insha\'Allah。',
+        secretAr: '«كلماتكِ عن الرزق من الله، وبيتنا الذي سنختار ألوانه معاً، وأطفالنا الذين سيحبون الله — كل ذلك في قلبي ودعائي كل ليلة. سأتزوجكِ إن شاء الله.»',
+        secretZh: '“你说的 Rizq、我们一起挑选颜色的家、烛光下孩子们的笑声与祈祷声，也是我夜夜梦见的画面。等一切水到渠成，我就娶你回家，insha\'Allah。”'
+      }
+    ];
+
+    const SKY_BLESSINGS = [
+      { ar: 'إن شاء الله معاً للأبد', zh: '愿我们水到渠成，共度余生' },
+      { ar: 'عيني عليكِ دائماً يا آية', zh: '目光所及，永远是你' },
+      { ar: 'الأميرة المغربية والأمير الصيني', zh: '摩洛哥公主与中国王子' },
+      { ar: 'نختار ألوان بيتنا معاً', zh: '一起挑选未来家的颜色' },
+      { ar: 'الرزق والبركة من الله', zh: '愿安拉赐予我们给养与平安' },
+      { ar: '2027 أجمل بوجودكِ يا حبيبتي', zh: '有你的 2027 会是最美的一年' }
+    ];
+
+    /* =========================================================================
+       CINEMA AUDIO ENGINE: CUSTOM UPLOADED BGM (./assets/bgm.mp3) + SOUND FX
+       Choreography:
+         - 00:00–00:12 (Starry Ambient Piano Intro): Plays softly during 3D Globe & Cinema Invite
+         - 00:12–00:59 (Heartbeat Beat & Swelling Build): Syncs to 5 Animated Fairy-Tale Chapters + Bridge
+         - 00:59–01:24 (Grand Starlight Climax): Drops right on Real Couple Photo 01!
+         - 01:24–02:55 (Intimate Piano Drop + 2nd Wave): Plays across Moroccan Lantern & 2027 Fireworks, seamless loop
+       ========================================================================= */
+    class CinemaAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.noise = null;
+        this.masterGain = null;
+        this.musicBus = null;
+        this.reverbNode = null;
+        this.rainNode = null;
+        this.rainGain = null;
+
+        // Web Audio decoded buffer playback (sample-accurate 00:12 -> 00:59 climax sync, zero Range-seek stalls!)
+        this.bgmBuffer = null;
+        this.bgmLoading = false;
+        this.bgmSource = null;
+        this.bgmGain = null;
+        this.pendingMode = null; // 'intro' | 'full' | null
+
+        // Fallback HTML Audio (only used if opened via file:// where fetch is blocked by CORS)
+        this.fallbackAudio = null;
+        this.useFallback = window.location.protocol === 'file:';
+        if (this.useFallback) {
+          this.fallbackAudio = new Audio('./assets/bgm.mp3');
+          this.fallbackAudio.loop = true;
+          this.fallbackAudio.volume = 0.72;
+        }
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.ratio.value = 3;
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0.0001 : 1;
+          this.masterGain.connect(comp);
+          comp.connect(this.ctx.destination);
+
+          this.musicBus = this.ctx.createGain();
+          this.musicBus.gain.value = 0.9;
+          this.musicBus.connect(this.masterGain);
+
+          const sr = this.ctx.sampleRate;
+          const irLen = Math.floor(sr * 2.0);
+          const ir = this.ctx.createBuffer(2, irLen, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = ir.getChannelData(ch);
+            for (let i = 0; i < irLen; i++) {
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.7) * 0.48;
+            }
+          }
+          this.reverbNode = this.ctx.createConvolver();
+          this.reverbNode.buffer = ir;
+          const revWet = this.ctx.createGain();
+          revWet.gain.value = 0.34;
+          this.reverbNode.connect(revWet);
+          revWet.connect(this.musicBus);
+
+          const nLen = sr * 2;
+          const nBuf = this.ctx.createBuffer(1, nLen, sr);
+          const nd = nBuf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < nLen; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.996 * b0 + w * 0.03;
+            b1 = 0.985 * b1 + w * 0.033;
+            b2 = 0.948 * b2 + w * 0.05;
+            nd[i] = w * 0.56 + (b0 + b1 + b2) * 0.44;
+          }
+          this.noise = nBuf;
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        if (!this.useFallback && !this.bgmBuffer && !this.bgmLoading) {
+          this.loadBgmBuffer();
+        }
+        return this.ctx;
+      }
+
+      loadBgmBuffer() {
+        if (this.bgmLoading || this.bgmBuffer || !this.ctx) return;
+        this.bgmLoading = true;
+        fetch('./assets/bgm.mp3')
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.arrayBuffer();
+          })
+          .then((ab) => this.ctx.decodeAudioData(ab))
+          .then((buf) => {
+            this.bgmBuffer = buf;
+            this.bgmLoading = false;
+            if (this.pendingMode === 'intro') this.playDecodedSection(0, 0, 11.7, 0.52, 1.5);
+            else if (this.pendingMode === 'full') this.playDecodedSection(12.0, 12.0, Math.min(176.0, buf.duration - 1), 0.84, 1.1);
+          })
+          .catch(() => {
+            this.bgmLoading = false;
+          });
+      }
+
+      playDecodedSection(offsetSec, loopStart, loopEnd, targetGain, fadeInSec) {
+        const ctx = this.unlock();
+        if (!ctx || !this.bgmBuffer) return;
+        const now = ctx.currentTime;
+
+        // Smooth crossfade out any previous BGM source
+        if (this.bgmSource && this.bgmGain) {
+          const oldSrc = this.bgmSource;
+          const oldG = this.bgmGain;
+          try {
+            oldG.gain.cancelScheduledValues(now);
+            oldG.gain.setValueAtTime(oldG.gain.value, now);
+            oldG.gain.linearRampToValueAtTime(0.0001, now + 0.55);
+            setTimeout(() => { try { oldSrc.stop(); } catch (_) {} }, 650);
+          } catch (_) {}
+        }
+
+        const src = ctx.createBufferSource();
+        src.buffer = this.bgmBuffer;
+        src.loop = true;
+        src.loopStart = loopStart;
+        src.loopEnd = Math.min(loopEnd, this.bgmBuffer.duration);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(targetGain, now + fadeInSec);
+
+        src.connect(g);
+        g.connect(this.musicBus);
+        src.start(now, Math.min(offsetSec, this.bgmBuffer.duration - 0.5));
+
+        this.bgmSource = src;
+        this.bgmGain = g;
+      }
+
+      startIntroAmbience() {
+        this.pendingMode = 'intro';
+        if (this.useFallback && this.fallbackAudio) {
+          this.fallbackAudio.muted = this.muted;
+          this.fallbackAudio.currentTime = 0;
+          this.fallbackAudio.volume = 0.45;
+          this.fallbackAudio.play().catch(() => {});
+          return;
+        }
+        const ctx = this.unlock();
+        if (ctx && this.bgmBuffer) {
+          this.playDecodedSection(0, 0, 11.7, 0.52, 1.5);
+        }
+      }
+
+      startScore() {
+        this.pendingMode = 'full';
+        if (this.useFallback && this.fallbackAudio) {
+          this.fallbackAudio.muted = this.muted;
+          this.fallbackAudio.currentTime = 12.0;
+          this.fallbackAudio.volume = 0.8;
+          this.fallbackAudio.play().catch(() => {});
+          return;
+        }
+        const ctx = this.unlock();
+        if (ctx && this.bgmBuffer) {
+          // Exact 00:12.0 start -> 00:59.0 grand climax drops right on Real Couple Photo 01!
+          this.playDecodedSection(12.0, 12.0, Math.min(176.0, this.bgmBuffer.duration - 1), 0.84, 1.0);
+        }
+      }
+
+      stopScore() {
+        this.pendingMode = null;
+        this.setRainAmbience(false);
+        if (this.fallbackAudio) {
+          try { this.fallbackAudio.pause(); this.fallbackAudio.currentTime = 0; } catch (_) {}
+        }
+        if (this.bgmSource && this.bgmGain && this.ctx) {
+          const oldSrc = this.bgmSource;
+          const oldG = this.bgmGain;
+          this.bgmSource = null;
+          this.bgmGain = null;
+          const now = this.ctx.currentTime;
+          try {
+            oldG.gain.cancelScheduledValues(now);
+            oldG.gain.setValueAtTime(oldG.gain.value, now);
+            oldG.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+            setTimeout(() => { try { oldSrc.stop(); } catch (_) {} }, 600);
+          } catch (_) {}
+        }
+      }
+
+      setMuted(m) {
+        this.muted = m;
+        if (this.fallbackAudio) this.fallbackAudio.muted = m;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(m ? 0.0001 : 1, this.ctx.currentTime, 0.06);
+        }
+      }
+
+      tearTick(intensity = 1) {
+        if (this.muted) return;
+        const ctx = this.unlock();
+        if (!ctx || !this.noise) return;
+        const t = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = 980;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1950 + Math.random() * 1350, t);
+        bp.frequency.exponentialRampToValueAtTime(3600 + Math.random() * 800, t + 0.036);
+        bp.Q.value = 1.65;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(Math.min(0.4, 0.24 * intensity), t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.044);
+        src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(this.masterGain);
+        src.start(t, Math.random() * 0.9, 0.07);
+      }
+
+      tearFinish() {
+        if (this.muted) return;
+        const ctx = this.unlock();
+        if (!ctx || !this.noise) return;
+        const t = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1600, t);
+        bp.frequency.exponentialRampToValueAtTime(4300, t + 0.14);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.35, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        src.connect(bp); bp.connect(g); g.connect(this.masterGain);
+        src.start(t, 0.12, 0.18);
+        this.chime([523.25, 659.25, 783.99, 1046.5], 0.07);
+      }
+
+      chime(freqs, delayBase = 0) {
+        if (this.muted) return;
+        const ctx = this.unlock();
+        if (!ctx) return;
+        const now = ctx.currentTime + delayBase;
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          const t = now + idx * 0.055;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.052, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          if (this.reverbNode) g.connect(this.reverbNode);
+          osc.start(t); osc.stop(t + 1.5);
+        });
+      }
+
+      irisClick(progress) {
+        if (this.muted) return;
+        const ctx = this.unlock();
+        if (!ctx) return;
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(280 + progress * 440, t);
+        osc.frequency.exponentialRampToValueAtTime(180 + progress * 220, t + 0.035);
+        g.gain.setValueAtTime(0.045, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.04);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(t); osc.stop(t + 0.045);
+      }
+
+      flipWhoosh() {
+        if (this.muted) return;
+        const ctx = this.unlock();
+        if (!ctx || !this.noise) return;
+        const t = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(600, t);
+        bp.frequency.exponentialRampToValueAtTime(1950, t + 0.14);
+        bp.Q.value = 1.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.11, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+        src.connect(bp); bp.connect(g); g.connect(this.masterGain);
+        src.start(t, 0.2, 0.2);
+      }
+
+      // Soft Rainfall Ambience for Tale 3 (Marina Rain)
+      setRainAmbience(on) {
+        const ctx = this.unlock();
+        if (!ctx || !this.noise) return;
+        if (on && !this.rainNode) {
+          const src = ctx.createBufferSource();
+          src.buffer = this.noise;
+          src.loop = true;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1150;
+          bp.Q.value = 0.45;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, ctx.currentTime);
+          g.gain.linearRampToValueAtTime(0.055, ctx.currentTime + 1.1);
+          src.connect(bp); bp.connect(g); g.connect(this.musicBus);
+          src.start();
+          this.rainNode = src;
+          this.rainGain = g;
+        } else if (!on && this.rainNode) {
+          const g = this.rainGain;
+          const s = this.rainNode;
+          this.rainNode = null;
+          this.rainGain = null;
+          try {
+            g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.35);
+            setTimeout(() => { try { s.stop(); } catch (_) {} }, 1200);
+          } catch (_) {}
+        }
+      }
+
+      fireworkBoom(scale = 1) {
+        if (this.muted) return;
+        const ctx = this.unlock();
+        if (!ctx || !this.noise) return;
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(118 * scale, t);
+        osc.frequency.exponentialRampToValueAtTime(32, t + 0.24);
+        og.gain.setValueAtTime(0.08 * scale, t);
+        og.gain.exponentialRampToValueAtTime(0.0005, t + 0.27);
+        osc.connect(og); og.connect(this.masterGain);
+        osc.start(t); osc.stop(t + 0.29);
+
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1350, t);
+        bp.frequency.exponentialRampToValueAtTime(420, t + 0.6);
+        bp.Q.value = 0.75;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.001, t);
+        ng.gain.linearRampToValueAtTime(0.095 * scale, t + 0.02);
+        ng.gain.exponentialRampToValueAtTime(0.0008, t + 0.65);
+        src.connect(bp); bp.connect(ng); ng.connect(this.masterGain);
+        src.start(t, Math.random() * 0.5, 0.68);
+      }
+    }
+
+    const audio = new CinemaAudioEngine();
+
+    /* =========================================================================
+       LIVING 60FPS ANIMATION VFX LAYER FOR EACH FAIRY-TALE SCENE
+       ========================================================================= */
+    class TaleVfxCanvas {
+      constructor() {
+        this.canvas = document.getElementById('tale-vfx-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.mode = 'none';
+        this.running = false;
+        this.raf = null;
+        this.items = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = Math.max(300, rect.width);
+        this.h = Math.max(360, rect.height);
+        this.canvas.width = this.w * dpr;
+        this.canvas.height = this.h * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      setMode(mode) {
+        this.mode = mode || 'none';
+        this.resize();
+        this.items = [];
+
+        if (this.mode === 'none') {
+          this.stop();
+          return;
+        }
+
+        if (this.mode === 'stardust') {
+          for (let i = 0; i < 42; i++) {
+            this.items.push({
+              x: Math.random() * this.w,
+              y: Math.random() * this.h * 0.68,
+              vx: -0.35 - Math.random() * 0.55,
+              vy: (Math.random() - 0.5) * 0.2,
+              r: 1 + Math.random() * 2.1,
+              ph: Math.random() * Math.PI * 2
+            });
+          }
+        } else if (this.mode === 'dawn') {
+          for (let i = 0; i < 36; i++) {
+            this.items.push({
+              x: this.w * (0.18 + Math.random() * 0.64),
+              y: this.h * (0.25 + Math.random() * 0.65),
+              vx: (Math.random() - 0.5) * 0.22,
+              vy: -0.22 - Math.random() * 0.45,
+              r: 1.4 + Math.random() * 2.8,
+              ph: Math.random() * Math.PI * 2
+            });
+          }
+        } else if (this.mode === 'rain') {
+          for (let i = 0; i < 75; i++) {
+            this.items.push({
+              x: Math.random() * this.w * 1.2,
+              y: Math.random() * this.h,
+              len: 10 + Math.random() * 14,
+              sp: 6.5 + Math.random() * 5,
+              a: 0.22 + Math.random() * 0.35
+            });
+          }
+        } else if (this.mode === 'jade') {
+          for (let i = 0; i < 40; i++) {
+            this.items.push({
+              x: this.w * 0.5 + (Math.random() - 0.5) * 90,
+              y: this.h * 0.62 + (Math.random() - 0.5) * 60,
+              vx: (Math.random() - 0.5) * 0.35,
+              vy: -0.35 - Math.random() * 0.65,
+              r: 1.5 + Math.random() * 2.6,
+              emerald: Math.random() < 0.65,
+              life: Math.random()
+            });
+          }
+        } else if (this.mode === 'lanterns') {
+          for (let i = 0; i < 18; i++) {
+            this.items.push({
+              x: Math.random() * this.w,
+              y: Math.random() * this.h * 0.62,
+              vx: (Math.random() - 0.5) * 0.18,
+              vy: -0.25 - Math.random() * 0.35,
+              sz: 3.5 + Math.random() * 4.5,
+              ph: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        if (!this.running) {
+          this.running = true;
+          this.loop();
+        }
+      }
+
+      stop() {
+        this.running = false;
+        if (this.raf) cancelAnimationFrame(this.raf);
+        this.raf = null;
+        this.ctx.clearRect(0, 0, this.w, this.h);
+      }
+
+      loop() {
+        if (!this.running) return;
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.w, this.h);
+
+        if (this.mode === 'stardust') {
+          for (const p of this.items) {
+            p.x += p.vx; p.y += p.vy; p.ph += 0.04;
+            if (p.x < -8) { p.x = this.w + 8; p.y = Math.random() * this.h * 0.68; }
+            const a = 0.25 + (Math.sin(p.ph) * 0.5 + 0.5) * 0.72;
+            ctx.fillStyle = `rgba(255, 236, 178, ${a.toFixed(2)})`;
+            ctx.shadowColor = '#f4cf72';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        } else if (this.mode === 'dawn') {
+          // Soft warm morning beam glow + floating golden star motes
+          const g = ctx.createRadialGradient(this.w * 0.5, this.h * 0.58, 10, this.w * 0.5, this.h * 0.58, this.w * 0.62);
+          g.addColorStop(0, 'rgba(255, 224, 152, 0.14)');
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, this.w, this.h);
+          for (const p of this.items) {
+            p.x += p.vx; p.y += p.vy; p.ph += 0.035;
+            if (p.y < this.h * 0.1) { p.y = this.h * 0.78; p.x = this.w * (0.25 + Math.random() * 0.5); }
+            const a = 0.2 + (Math.sin(p.ph) * 0.5 + 0.5) * 0.65;
+            ctx.fillStyle = `rgba(255, 238, 194, ${a.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (this.mode === 'rain') {
+          ctx.lineCap = 'round';
+          for (const r of this.items) {
+            r.x -= r.sp * 0.28;
+            r.y += r.sp;
+            if (r.y > this.h) { r.y = -20; r.x = Math.random() * this.w * 1.25; }
+            ctx.strokeStyle = `rgba(232, 240, 255, ${r.a.toFixed(2)})`;
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x - r.len * 0.28, r.y + r.len);
+            ctx.stroke();
+          }
+        } else if (this.mode === 'jade') {
+          // Ethereal emerald-gold pulse around the glowing jade pendant
+          const pulse = 0.16 + Math.sin(performance.now() * 0.003) * 0.06;
+          const g = ctx.createRadialGradient(this.w * 0.5, this.h * 0.62, 6, this.w * 0.5, this.h * 0.62, 115);
+          g.addColorStop(0, `rgba(110, 240, 178, ${pulse.toFixed(2)})`);
+          g.addColorStop(0.55, 'rgba(244, 212, 130, 0.08)');
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, this.w, this.h);
+
+          for (const p of this.items) {
+            p.x += p.vx; p.y += p.vy; p.life += 0.014;
+            if (p.life >= 1) {
+              p.life = 0;
+              p.x = this.w * 0.5 + (Math.random() - 0.5) * 65;
+              p.y = this.h * 0.62 + (Math.random() - 0.5) * 30;
+            }
+            const a = Math.sin(p.life * Math.PI) * 0.8;
+            ctx.fillStyle = p.emerald ? `rgba(138, 250, 194, ${a.toFixed(2)})` : `rgba(255, 232, 168, ${a.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (this.mode === 'lanterns') {
+          for (const l of this.items) {
+            l.x += l.vx + Math.sin(l.ph) * 0.12;
+            l.y += l.vy;
+            l.ph += 0.025;
+            if (l.y < -15) { l.y = this.h * 0.56; l.x = Math.random() * this.w; }
+            const glow = ctx.createRadialGradient(l.x, l.y, 0.5, l.x, l.y, l.sz * 2.5);
+            glow.addColorStop(0, 'rgba(255, 242, 196, 0.85)');
+            glow.addColorStop(0.45, 'rgba(244, 178, 72, 0.35)');
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(l.x, l.y, l.sz * 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        this.raf = requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    const taleVfx = new TaleVfxCanvas();
+
+    /* =========================================================================
+       VOLUMETRIC GOLD-DUST BOKEH ATMOSPHERE CANVAS
+       ========================================================================= */
+    function initAtmosphere() {
+      const canvas = document.getElementById('atmosphere-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, motes = [];
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        motes = Array.from({ length: 56 }, (_, i) => {
+          const depth = i < 12 ? 3 : i < 34 ? 2 : 1;
+          return {
+            x: Math.random() * W, y: Math.random() * H,
+            r: depth === 3 ? 3.2 + Math.random() * 4.4 : depth === 2 ? 1.1 + Math.random() * 1.4 : 0.6 + Math.random() * 0.9,
+            vx: (Math.random() - 0.5) * (0.08 * depth),
+            vy: -0.05 - Math.random() * (0.14 * depth),
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.012 + Math.random() * 0.02,
+            depth
+          };
+        });
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const render = (now) => {
+        ctx.clearRect(0, 0, W, H);
+        const t = now * 0.00035;
+        const g1 = ctx.createRadialGradient(
+          W * (0.5 + Math.sin(t) * 0.16), H * (0.24 + Math.cos(t * 0.8) * 0.06), 10,
+          W * 0.5, H * 0.3, W * 0.78
+        );
+        g1.addColorStop(0, 'rgba(215, 178, 84, 0.12)');
+        g1.addColorStop(0.55, 'rgba(140, 96, 36, 0.04)');
+        g1.addColorStop(1, 'transparent');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(215, 178, 84, 0.055)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.46, Math.min(W, H) * 0.56, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.46, Math.min(W, H) * 0.74, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        for (const m of motes) {
+          m.x += m.vx; m.y += m.vy; m.phase += m.speed;
+          if (m.y < -16) { m.y = H + 16; m.x = Math.random() * W; }
+          if (m.x < -16) m.x = W + 16;
+          if (m.x > W + 16) m.x = -16;
+          const glow = 0.25 + (Math.sin(m.phase) * 0.5 + 0.5) * 0.75;
+          if (m.depth === 3) {
+            const bg = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 2.2);
+            bg.addColorStop(0, `rgba(255, 234, 176, ${(0.24 * glow).toFixed(3)})`);
+            bg.addColorStop(1, 'transparent');
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 2.2, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(250, 232, 190, ${(0.62 * glow).toFixed(3)})`;
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        requestAnimationFrame(render);
+      };
+      requestAnimationFrame(render);
+    }
+
+    /* =========================================================================
+       LIVE CLOCKS & ROUTER
+       ========================================================================= */
+    function formatTZ(date, tz, offsetHrs) {
+      try {
+        return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+      } catch (e) {
+        const d = new Date(date.getTime() + date.getTimezoneOffset() * 60000 + offsetHrs * 3600000);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      document.getElementById('clock-dyu').textContent = formatTZ(now, 'Asia/Dushanbe', 5);
+      document.getElementById('clock-cmn').textContent = formatTZ(now, 'Africa/Casablanca', 0);
+      const diff = Date.parse('2027-01-01T00:00:00Z') - now.getTime();
+      const cd = document.getElementById('fw-cd');
+      if (diff <= 0) {
+        cd.innerHTML = '✦ <span class="ar-ui">سنة جديدة سعيدة 2027 · الدار البيضاء</span> ✦';
+      } else {
+        const s = Math.floor(diff / 1000);
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        cd.innerHTML = `<span class="ar-ui">الدار البيضاء 2027 بعد</span> <span class="ltr">${hh}:${mm}:${ss}</span>`;
+      }
+    }
+
+    let activeStage = 'stage-boarding';
+
+    function goStage(nextId) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      const prev = document.getElementById(activeStage);
+      const next = document.getElementById(nextId);
+      if (prev && prev !== next) {
+        prev.classList.remove('active');
+        prev.classList.add('exiting');
+        setTimeout(() => prev.classList.remove('exiting'), 900);
+      }
+      if (next) {
+        next.scrollTop = 0;
+        next.classList.add('active');
+        activeStage = nextId;
+      }
+      document.getElementById('top-hud').classList.toggle('dimmed', nextId === 'stage-film');
+    }
+
+    /* =========================================================================
+       ACT 1: 3D TILT FOIL + 28-TOOTH SERRATED TEAR
+       ========================================================================= */
+    function initBoardingPassTilt() {
+      const card = document.getElementById('bp-card-3d');
+      const main = document.getElementById('bp-main');
+      const stage = document.getElementById('stage-boarding');
+      const setTilt = (nx, ny) => {
+        if (activeStage !== 'stage-boarding') return;
+        card.style.transform = `rotateX(${(-ny * 6.5).toFixed(2)}deg) rotateY(${(nx * 7.5).toFixed(2)}deg)`;
+        main.style.setProperty('--mx', `${(50 + nx * 42).toFixed(1)}%`);
+        main.style.setProperty('--my', `${(50 + ny * 38).toFixed(1)}%`);
+      };
+      stage.addEventListener('pointermove', (e) => {
+        if (e.target.closest('#tear-track')) return;
+        setTilt((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+      });
+      stage.addEventListener('pointerleave', () => { card.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
+      window.addEventListener('deviceorientation', (e) => {
+        if (activeStage !== 'stage-boarding' || e.gamma == null || e.beta == null) return;
+        setTilt(Math.max(-1, Math.min(1, e.gamma / 28)), Math.max(-1, Math.min(1, (e.beta - 42) / 28)));
+      });
+    }
+
+    function buildBoardingSawtooth() {
+      const teeth = 28, w = 356, step = w / teeth;
+      let zig = '';
+      for (let i = 0; i < teeth; i++) zig += `${(i * step + step * 0.5).toFixed(1)},2.1 ${((i + 1) * step).toFixed(1)},8.9 `;
+      const revZig = zig.trim().split(' ').reverse().join(' ');
+      document.getElementById('saw-top').innerHTML = `
+        <polygon points="0,0 ${w},0 ${w},8.9 ${revZig} 0,8.9" fill="#0b0806" />
+        <polyline points="0,8.9 ${zig}" fill="none" stroke="rgba(215,178,84,0.68)" stroke-width="0.9" />
+        <line x1="0.7" y1="0" x2="0.7" y2="9" stroke="rgba(215,178,84,0.45)" stroke-width="1.4" />
+        <line x1="${w - 0.7}" y1="0" x2="${w - 0.7}" y2="9" stroke="rgba(215,178,84,0.45)" stroke-width="1.4" />
+      `;
+      document.getElementById('saw-bottom').innerHTML = `
+        <polygon points="0,11 0,8.9 ${zig} ${w},11" fill="#16120d" />
+        <polyline points="0,8.9 ${zig}" fill="none" stroke="rgba(250,232,190,0.62)" stroke-width="0.95" />
+        <line x1="0.7" y1="9" x2="0.7" y2="11" stroke="rgba(215,178,84,0.45)" stroke-width="1.4" />
+        <line x1="${w - 0.7}" y1="9" x2="${w - 0.7}" y2="11" stroke="rgba(215,178,84,0.45)" stroke-width="1.4" />
+      `;
+      document.getElementById('perf-line-svg').innerHTML = `
+        <line id="perf-untorn" x1="0" y1="7" x2="320" y2="7" stroke="rgba(250,232,190,0.88)" stroke-width="1.35" stroke-dasharray="4 5" />
+      `;
+    }
+
+    class BoardingTear {
+      constructor(onDone) {
+        this.track = document.getElementById('tear-track');
+        this.knob = document.getElementById('tear-knob');
+        this.stub = document.getElementById('stub-shell');
+        this.prompt = document.getElementById('tear-prompt');
+        this.perfLine = document.getElementById('perf-untorn');
+        this.canvas = document.getElementById('tear-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.onDone = onDone;
+        this.teeth = 20;
+        this.dragging = false; this.done = false;
+        this.raw = 0; this.torn = 0; this.broken = 0; this.kick = 0;
+        this.dust = []; this.raf = null;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.bind();
+      }
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = this.track.getBoundingClientRect();
+        this.canvas.width = Math.max(320, r.width + 48) * dpr;
+        this.canvas.height = 120 * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      reset() {
+        this.dragging = false; this.done = false;
+        this.raw = 0; this.torn = 0; this.broken = 0; this.kick = 0; this.dust = [];
+        this.stub.classList.remove('detached'); this.stub.style.transform = ''; this.stub.style.opacity = '';
+        this.knob.classList.remove('dragging'); this.knob.style.transform = 'translate(0px, -50%)'; this.knob.style.opacity = '1';
+        this.prompt.style.opacity = '1'; this.perfLine.setAttribute('x1', '0');
+        document.getElementById('bp-card-3d').style.transform = '';
+      }
+      bind() {
+        this.track.addEventListener('pointerdown', (e) => {
+          if (this.done) return;
+          e.preventDefault(); audio.unlock();
+          try { this.track.setPointerCapture(e.pointerId); } catch (_) {}
+          this.dragging = true; this.knob.classList.add('dragging');
+          document.getElementById('bp-card-3d').style.transform = 'rotateX(0deg) rotateY(0deg)';
+          this.update(e.clientX); this.animateDust();
+        });
+        this.track.addEventListener('pointermove', (e) => {
+          if (!this.dragging || this.done) return;
+          e.preventDefault(); this.update(e.clientX);
+        });
+        const up = () => {
+          if (!this.dragging) return;
+          this.dragging = false; this.knob.classList.remove('dragging');
+          if (!this.done && this.torn >= 0.84) this.complete();
+        };
+        this.track.addEventListener('pointerup', up);
+        this.track.addEventListener('pointercancel', up);
+      }
+      update(cx) {
+        const r = this.track.getBoundingClientRect();
+        const pad = 22, usable = Math.max(110, r.width - pad * 2);
+        const norm = Math.max(0, Math.min(1, (cx - r.left - pad) / usable));
+        this.raw = Math.max(this.raw, norm);
+        const exact = this.raw * this.teeth, idx = Math.floor(exact), f = exact - idx;
+        const resisted = f < 0.66 ? (f / 0.66) * 0.27 : 0.27 + Math.pow((f - 0.66) / 0.34, 0.54) * 0.73;
+        this.torn = Math.max(this.torn, Math.min(1, (idx + resisted) / this.teeth));
+        const nowBroken = Math.floor(this.torn * this.teeth);
+        if (nowBroken > this.broken) {
+          const delta = nowBroken - this.broken;
+          this.broken = nowBroken; this.kick = Math.min(2.8, 1.2 + delta * 0.45);
+          if (navigator.vibrate) navigator.vibrate(delta > 1 ? [10, 12, 12] : 11);
+          audio.tearTick(0.88 + Math.min(0.55, delta * 0.2));
+          this.spawnDust(pad + this.torn * usable + 24, 60, 4 + delta * 2);
+        }
+        const tension = Math.max(0, this.raw - this.torn);
+        this.render(usable, tension > 0.008 ? (Math.random() - 0.5) * 1.5 : 0);
+        if (this.torn >= 0.90) this.complete();
+      }
+      render(usable, jY) {
+        const p = this.torn;
+        this.knob.style.transform = `translate(${(p * usable).toFixed(1)}px, calc(-50% + ${jY.toFixed(1)}px))`;
+        this.perfLine.setAttribute('x1', (p * 320).toFixed(1));
+        this.prompt.style.opacity = String(Math.max(0, 1 - p * 3.2));
+        this.track.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+        this.stub.style.transform = `translate3d(${(-p * 3).toFixed(1)}px, ${(p * 7.5 + this.kick * 1.4).toFixed(1)}px, 0) rotate(${(-(p * 14 + this.kick)).toFixed(2)}deg)`;
+        this.kick *= 0.65;
+      }
+      spawnDust(x, y, n) {
+        for (let i = 0; i < n; i++) {
+          this.dust.push({
+            x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 6,
+            vx: -1.6 + Math.random() * 2.6, vy: -2.4 + Math.random() * 3.0,
+            sz: 1.5 + Math.random() * 2.2, rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.28,
+            life: 1, decay: 0.022 + Math.random() * 0.018, gold: Math.random() < 0.65
+          });
+        }
+      }
+      animateDust() {
+        if (this.raf) return;
+        const step = () => {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          for (let i = this.dust.length - 1; i >= 0; i--) {
+            const p = this.dust[i];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.13; p.rot += p.vr; p.life -= p.decay;
+            if (p.life <= 0) { this.dust.splice(i, 1); continue; }
+            this.ctx.save(); this.ctx.translate(p.x, p.y); this.ctx.rotate(p.rot);
+            this.ctx.globalAlpha = p.life; this.ctx.fillStyle = p.gold ? '#f3d78a' : '#e8dec8';
+            this.ctx.fillRect(-p.sz, -p.sz * 0.42, p.sz * 2, p.sz * 0.84); this.ctx.restore();
+          }
+          if (this.dust.length > 0 || this.dragging) this.raf = requestAnimationFrame(step);
+          else this.raf = null;
+        };
+        this.raf = requestAnimationFrame(step);
+      }
+      complete() {
+        if (this.done) return;
+        this.done = true; this.dragging = false; this.torn = 1;
+        const r = this.track.getBoundingClientRect();
+        const usable = Math.max(110, r.width - 44);
+        this.render(usable, 0); this.knob.style.opacity = '0';
+        this.spawnDust(usable + 38, 60, 16); this.animateDust();
+        if (navigator.vibrate) navigator.vibrate([16, 25, 38]);
+        audio.tearFinish(); this.stub.classList.add('detached');
+        setTimeout(() => this.onDone(), 720);
+      }
+    }
+
+    /* =========================================================================
+       INTERLUDE: REAL 3D ROTATING STARRY EARTH GLOBE (DYU -> CMN)
+       ========================================================================= */
+    function runGlobeInterlude(onArrive) {
+      goStage('stage-globe');
+      const canvas = document.getElementById('globe-canvas');
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth, H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = W * 0.5, cy = H * 0.42, R = Math.min(W * 0.41, H * 0.25, 168);
+      const deg2rad = (d) => (d * Math.PI) / 180;
+      const DYU = { lat: 38.56, lon: 68.77 }, CMN = { lat: 33.57, lon: -7.59 };
+      const landClusters = [
+        [-10, 30], [-8, 33], [-6, 35], [-2, 35], [3, 36], [10, 36], [15, 32], [22, 31], [30, 30], [34, 26],
+        [-14, 22], [-10, 25], [-4, 27], [4, 26], [12, 24], [20, 22], [28, 20], [-6, 31], [0, 32], [7, 33],
+        [-9, 39], [-4, 40], [2, 42], [9, 44], [14, 41], [19, 40], [24, 38], [29, 41], [35, 39], [2, 47], [12, 49], [24, 50],
+        [36, 33], [40, 36], [44, 32], [48, 29], [52, 25], [44, 22], [39, 25], [51, 35], [56, 37], [60, 41],
+        [65, 39], [69, 38.5], [73, 41], [76, 43], [62, 45], [55, 44], [48, 42], [58, 32], [66, 34], [74, 35], [82, 40]
+      ];
+
+      const toVec3 = (lat, lon) => ({
+        x: Math.cos(deg2rad(lat)) * Math.sin(deg2rad(lon)),
+        y: -Math.sin(deg2rad(lat)),
+        z: Math.cos(deg2rad(lat)) * Math.cos(deg2rad(lon))
+      });
+      const project = (lat, lon, cLat, cLon, alt = 1) => {
+        const la = deg2rad(lat), dLo = deg2rad(lon - cLon), cLa = deg2rad(cLat);
+        const x1 = Math.cos(la) * Math.sin(dLo), y1 = Math.sin(la), z1 = Math.cos(la) * Math.cos(dLo);
+        const y2 = y1 * Math.cos(cLa) - z1 * Math.sin(cLa);
+        const z2 = y1 * Math.sin(cLa) + z1 * Math.cos(cLa);
+        return { x: cx + x1 * R * alt, y: cy - y2 * R * alt, z: z2 };
+      };
+
+      const vS = toVec3(DYU.lat, DYU.lon), vE = toVec3(CMN.lat, CMN.lon);
+      const omega = Math.acos(Math.max(-1, Math.min(1, vS.x * vE.x + vS.y * vE.y + vS.z * vE.z)));
+      const slerp = (u) => {
+        const s0 = Math.sin((1 - u) * omega) / Math.sin(omega), s1 = Math.sin(u * omega) / Math.sin(omega);
+        const vx = vS.x * s0 + vE.x * s1, vy = vS.y * s0 + vE.y * s1, vz = vS.z * s0 + vE.z * s1;
+        return { lat: (-Math.asin(Math.max(-1, Math.min(1, vy))) * 180) / Math.PI, lon: (Math.atan2(vx, vz) * 180) / Math.PI };
+      };
+
+      const kmEl = document.getElementById('globe-km');
+      const arEl = document.getElementById('globe-ar');
+      const zhEl = document.getElementById('globe-zh');
+      arEl.textContent = 'نقطع 6,680 كم وفارق 5 ساعات نحو داركِ البيضاء';
+      zhEl.textContent = '跨越 6,680 公里与 5 小时时差，AZ523 正飞往卡萨布兰卡';
+
+      const dur = 3000, t0 = performance.now();
+      const draw = (now) => {
+        const raw = Math.min(1, (now - t0) / dur);
+        const t = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        const camLon = DYU.lon * (1 - t) + CMN.lon * t;
+        const camLat = 34 * (1 - t) + 31 * t;
+        ctx.clearRect(0, 0, W, H);
+
+        const halo = ctx.createRadialGradient(cx, cy, R * 0.84, cx, cy, R * 1.48);
+        halo.addColorStop(0, 'rgba(62, 114, 198, 0.24)'); halo.addColorStop(0.45, 'rgba(215, 178, 84, 0.12)'); halo.addColorStop(1, 'transparent');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.48, 0, Math.PI * 2); ctx.fill();
+
+        const sg = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.34, R * 0.12, cx, cy, R);
+        sg.addColorStop(0, '#182848'); sg.addColorStop(0.55, '#0b1326'); sg.addColorStop(1, '#040711');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save(); ctx.lineWidth = 0.7;
+        for (let lat = -60; lat <= 60; lat += 30) {
+          ctx.beginPath(); let on = false;
+          for (let lon = -180; lon <= 180; lon += 6) {
+            const p = project(lat, lon, camLat, camLon);
+            if (p.z > 0) { if (!on) { ctx.moveTo(p.x, p.y); on = true; } else ctx.lineTo(p.x, p.y); } else on = false;
+          }
+          ctx.strokeStyle = 'rgba(215, 178, 84, 0.14)'; ctx.stroke();
+        }
+        for (let lon = -180; lon < 180; lon += 30) {
+          ctx.beginPath(); let on = false;
+          for (let lat = -84; lat <= 84; lat += 6) {
+            const p = project(lat, lon, camLat, camLon);
+            if (p.z > 0) { if (!on) { ctx.moveTo(p.x, p.y); on = true; } else ctx.lineTo(p.x, p.y); } else on = false;
+          }
+          ctx.strokeStyle = 'rgba(130, 175, 240, 0.12)'; ctx.stroke();
+        }
+        ctx.restore();
+
+        for (const [lo, la] of landClusters) {
+          const p = project(la, lo, camLat, camLon);
+          if (p.z > 0.05) {
+            ctx.fillStyle = `rgba(215, 178, 84, ${(0.18 + p.z * 0.42).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 1.4 + p.z * 1.1, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.strokeStyle = 'rgba(250, 232, 190, 0.34)'; ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+        const steps = 64;
+        ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(250, 232, 190, 0.25)'; ctx.lineWidth = 1.1; ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps, ll = slerp(u), p = project(ll.lat, ll.lon, camLat, camLon, 1 + 0.24 * Math.sin(Math.PI * u));
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke(); ctx.restore();
+
+        ctx.save(); ctx.strokeStyle = '#fae8be'; ctx.shadowColor = '#d7b254'; ctx.shadowBlur = 16; ctx.lineWidth = 2.4; ctx.beginPath();
+        let head = null; const flown = Math.max(2, Math.round(steps * t));
+        for (let i = 0; i <= flown; i++) {
+          const u = (i / flown) * t, ll = slerp(u), p = project(ll.lat, ll.lon, camLat, camLon, 1 + 0.24 * Math.sin(Math.PI * u));
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          head = p;
+        }
+        ctx.stroke(); ctx.restore();
+
+        const beacon = (ll, code, active) => {
+          const p = project(ll.lat, ll.lon, camLat, camLon);
+          if (p.z <= -0.05) return;
+          ctx.save();
+          if (active) {
+            const pr = 6 + ((now * 0.015) % 12);
+            ctx.strokeStyle = `rgba(250, 232, 190, ${(1 - (pr - 6) / 12) * 0.65})`; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = active ? '#fff8df' : '#d7b254'; ctx.shadowColor = '#d7b254'; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.arc(p.x, p.y, active ? 4.4 : 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0; ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.fillStyle = '#fae8be'; ctx.textAlign = 'center';
+          ctx.fillText(code, p.x, p.y + 18); ctx.restore();
+        };
+        beacon(DYU, 'DYU', raw < 0.25); beacon(CMN, 'CMN', raw > 0.82);
+
+        if (head) {
+          ctx.save(); ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#fae8be'; ctx.shadowBlur = 22;
+          ctx.beginPath(); ctx.arc(head.x, head.y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        const rem = Math.max(0, Math.round(6680 * (1 - t)));
+        kmEl.textContent = rem === 0 ? 'ARRIVED · CMN' : `${rem.toLocaleString()} KM`;
+        if (raw > 0.86) {
+          arEl.textContent = 'وصلنا إلى الدار البيضاء — حكايتنا الخاصة بانتظاركِ';
+          zhEl.textContent = '已抵达卡萨布兰卡 · 属于你们的童话放映厅正等待点亮';
+        }
+        if (raw < 1) requestAnimationFrame(draw);
+        else setTimeout(onArrive, 540);
+      };
+      requestAnimationFrame(draw);
+    }
+
+    /* =========================================================================
+       ACT 2: MECHANICAL 8-BLADE BRASS PROJECTOR IRIS (PRESS & HOLD)
+       ========================================================================= */
+    class BrassIrisController {
+      constructor(onOpened) {
+        this.btn = document.getElementById('iris-btn');
+        this.bladesGroup = document.getElementById('iris-blades');
+        this.progCircle = document.getElementById('iris-progress');
+        this.glow = document.getElementById('iris-glow');
+        this.label = document.getElementById('iris-label');
+        this.onOpened = onOpened;
+        this.circum = 339.3; this.holding = false; this.progress = 0; this.opened = false; this.lastStep = 0; this.raf = null;
+        this.buildBlades(); this.bind(); this.render(0);
+      }
+      buildBlades() {
+        let html = '';
+        for (let i = 0; i < 8; i++) {
+          const deg = i * 45;
+          html += `<g class="iris-blade-g" data-base="${deg}" transform="rotate(${deg} 60 60)"><path d="M 60 18 L 104 34 L 78 68 L 54 62 Z" fill="rgba(36, 15, 18, 0.96)" stroke="rgba(215, 178, 84, 0.62)" stroke-width="1.15" /></g>`;
+        }
+        this.bladesGroup.innerHTML = html;
+        this.bladeEls = Array.from(this.bladesGroup.querySelectorAll('.iris-blade-g'));
+      }
+      reset() {
+        this.holding = false; this.progress = 0; this.opened = false; this.lastStep = 0;
+        this.label.textContent = 'HOLD'; this.label.style.opacity = '1'; this.render(0);
+      }
+      render(p) {
+        this.progCircle.setAttribute('stroke-dashoffset', (this.circum * (1 - p)).toFixed(1));
+        this.glow.style.opacity = String(0.16 + p * 0.84);
+        this.glow.style.transform = `scale(${(0.5 + p * 0.95).toFixed(2)})`;
+        this.bladeEls.forEach((el) => {
+          const base = Number(el.dataset.base);
+          el.setAttribute('transform', `rotate(${base} 60 60) translate(${(p * 14).toFixed(1)}, ${(-p * 18).toFixed(1)}) rotate(${(p * 42).toFixed(1)} 60 18)`);
+        });
+      }
+      bind() {
+        this.btn.addEventListener('pointerdown', (e) => {
+          if (this.opened) return;
+          e.preventDefault(); audio.unlock();
+          this.holding = true; this.loop();
+        });
+        const stop = () => { this.holding = false; };
+        window.addEventListener('pointerup', stop);
+        window.addEventListener('pointercancel', stop);
+      }
+      loop() {
+        if (this.raf) return;
+        let lastT = performance.now();
+        const step = (now) => {
+          const dt = Math.min(50, now - lastT); lastT = now;
+          if (this.holding) {
+            this.progress = Math.min(1, this.progress + dt / 1000);
+            const tick = Math.floor(this.progress * 9);
+            if (tick > this.lastStep) {
+              this.lastStep = tick; audio.irisClick(this.progress);
+              if (navigator.vibrate) navigator.vibrate(8);
+            }
+          } else if (!this.opened) {
+            this.progress = Math.max(0, this.progress - dt / 450);
+            this.lastStep = Math.floor(this.progress * 9);
+          }
+          this.render(this.progress);
+          if (this.progress >= 1 && !this.opened) {
+            this.opened = true; this.holding = false; this.label.style.opacity = '0';
+            audio.chime([440, 554.37, 659.25, 880]);
+            if (navigator.vibrate) navigator.vibrate([18, 22, 35]);
+            const flash = document.getElementById('projector-beam-overlay');
+            flash.classList.add('flash');
+            setTimeout(() => {
+              this.onOpened();
+              setTimeout(() => flash.classList.remove('flash'), 380);
+            }, 340);
+            this.raf = null; return;
+          }
+          if (this.holding || this.progress > 0) this.raf = requestAnimationFrame(step);
+          else this.raf = null;
+        };
+        this.raf = requestAnimationFrame(step);
+      }
+    }
+
+    /* =========================================================================
+       ACT 3: ANIMATED FAIRY TALE (5 SCENES) -> BRIDGE -> 5 REAL COUPLE PHOTOS
+       ========================================================================= */
+    let cinema = null;
+
+    class StoryCinema {
+      constructor(onFinish) {
+        this.onFinish = onFinish;
+        this.idx = 0;
+        this.paused = false;
+        this.flipped = false;
+        this.active = false;
+        this.inBridge = false;
+        this.currentScene = null;
+        this.timer = null;
+        this.progInt = null;
+        this.elapsed = 0;
+        this.t0 = 0;
+
+        this.card = document.getElementById('photo-card');
+        this.img = document.getElementById('scene-media');
+        this.imgBg = document.getElementById('couple-photo-bg');
+        this.burn = document.getElementById('film-burn');
+        this.subs = document.getElementById('film-subs');
+        this.cornerPill = document.getElementById('corner-pill');
+        this.recDot = document.getElementById('rec-dot');
+        this.bridgeEl = document.getElementById('bridge-card');
+
+        this.buildChrome();
+        this.bind();
+      }
+
+      buildChrome() {
+        ['sp-top', 'sp-bottom'].forEach((id) => {
+          document.getElementById(id).innerHTML = Array.from({ length: 11 }, () => '<span class="sp-hole"></span>').join('');
+        });
+        document.getElementById('film-progress').innerHTML = FILM_SCENES.map((s, i) => `
+          <div class="fp-seg ${s.kind === 'real' ? 'real-part' : ''}" data-idx="${i}">
+            <div class="fp-fill" id="fp-${i}"></div>
+          </div>
+        `).join('');
+        document.querySelectorAll('.fp-seg').forEach((seg) => {
+          seg.addEventListener('click', () => {
+            if (!this.active) return;
+            this.bridgeEl.classList.remove('active');
+            this.inBridge = false;
+            this.show(Number(seg.dataset.idx), true);
+          });
+        });
+      }
+
+      bind() {
+        this.card.addEventListener('click', () => {
+          if (!this.active || !this.currentScene || this.currentScene.kind !== 'real') return;
+          this.flipped = !this.flipped;
+          this.card.classList.toggle('flipped', this.flipped);
+          audio.flipWhoosh();
+          if (navigator.vibrate) navigator.vibrate(10);
+          if (this.flipped) {
+            if (!this.paused) this.pauseInternal();
+          } else {
+            this.resumeInternal();
+          }
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+          if (!this.active) return;
+          this.bridgeEl.classList.remove('active');
+          this.inBridge = false;
+          this.show(Math.max(0, this.idx - 1), true);
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+          if (!this.active) return;
+          if (this.inBridge) {
+            this.bridgeEl.classList.remove('active');
+            this.inBridge = false;
+            this.show(5, true);
+            return;
+          }
+          this.advanceNext();
+        });
+
+        document.getElementById('btn-play').addEventListener('click', () => {
+          if (!this.active || this.inBridge) return;
+          if (this.paused) {
+            if (this.flipped) { this.flipped = false; this.card.classList.remove('flipped'); }
+            this.resumeInternal();
+          } else {
+            this.pauseInternal();
+          }
+        });
+
+        let sx = null;
+        this.card.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) sx = e.touches[0].clientX;
+        }, { passive: true });
+        this.card.addEventListener('touchend', (e) => {
+          if (sx === null || !this.active || this.inBridge) return;
+          const dx = e.changedTouches[0].clientX - sx; sx = null;
+          if (dx < -50) this.advanceNext();
+          else if (dx > 50) this.show(Math.max(0, this.idx - 1), true);
+        }, { passive: true });
+      }
+
+      start() {
+        this.active = true;
+        this.inBridge = false;
+        this.idx = 0;
+        this.bridgeEl.classList.remove('active');
+        goStage('stage-film');
+        audio.startScore();
+        this.show(0, false);
+      }
+
+      show(index, withBurn) {
+        clearTimeout(this.timer);
+        clearInterval(this.progInt);
+
+        this.idx = index;
+        this.currentScene = FILM_SCENES[index];
+        const s = this.currentScene;
+        this.paused = false;
+        this.flipped = false;
+        this.elapsed = 0;
+
+        this.card.classList.remove('flipped');
+        this.card.classList.toggle('flippable', s.kind === 'real');
+        this.cornerPill.classList.toggle('hidden', s.kind !== 'real');
+        this.recDot.classList.toggle('tale-mode', s.kind === 'tale');
+        document.getElementById('btn-play').innerHTML = '<span class="ar-ui">إيقاف</span>';
+
+        document.getElementById('reel-code').textContent = s.code;
+        document.getElementById('reel-title').textContent = s.title;
+
+        if (s.kind === 'real') {
+          document.getElementById('back-date').textContent = s.date;
+          document.getElementById('secret-ar').textContent = s.secretAr;
+          document.getElementById('secret-zh').textContent = s.secretZh;
+        }
+
+        FILM_SCENES.forEach((_, i) => {
+          document.getElementById(`fp-${i}`).style.width = i < index ? '100%' : '0%';
+        });
+
+        if (withBurn) {
+          this.burn.classList.remove('burning');
+          void this.burn.offsetWidth;
+          this.burn.classList.add('burning');
+        }
+
+        // Rain ambience strictly for Tale 03!
+        audio.setRainAmbience(s.vfx === 'rain');
+
+        // Configure animated illustration or HD couple photo
+        this.img.classList.remove('anim-pan-zoom', 'anim-pan-right', 'anim-pan-up', 'anim-gentle', 'landscape-fit');
+        void this.img.offsetWidth;
+        if (s.landscape) {
+          this.imgBg.src = s.image;
+          this.imgBg.classList.add('show');
+          this.img.classList.add('landscape-fit');
+        } else {
+          this.imgBg.classList.remove('show');
+        }
+        this.img.style.objectPosition = s.pos || 'center center';
+        this.img.src = s.image;
+        this.img.classList.add(s.anim || 'anim-pan-zoom');
+
+        // Launch scene-specific live Canvas animation effects!
+        taleVfx.setMode(s.vfx || 'none');
+
+        // Fade subtitles smoothly
+        this.subs.classList.remove('visible');
+        setTimeout(() => {
+          document.getElementById('sub-ar').textContent = s.ar;
+          document.getElementById('sub-zh').textContent = s.zh;
+          this.subs.classList.add('visible');
+        }, 200);
+
+        this.schedule(s.minMs || 7400);
+      }
+
+      schedule(rem) {
+        this.t0 = performance.now();
+        const total = (this.currentScene && this.currentScene.minMs) || 7400;
+        const fill = document.getElementById(`fp-${this.idx}`);
+        clearInterval(this.progInt);
+        this.progInt = setInterval(() => {
+          if (this.paused) return;
+          const pct = Math.min(100, ((this.elapsed + performance.now() - this.t0) / total) * 100);
+          if (fill) fill.style.width = `${pct.toFixed(1)}%`;
+        }, 80);
+
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+          this.advanceNext();
+        }, rem);
+      }
+
+      advanceNext() {
+        if (!this.active) return;
+        // Magic Bridge between Tale 05 (idx 4) and Real Couple Photo 01 (idx 5)!
+        if (this.idx === 4 && !this.inBridge) {
+          this.showBridge();
+          return;
+        }
+        if (this.idx + 1 < FILM_SCENES.length) {
+          this.show(this.idx + 1, true);
+        } else {
+          this.finish();
+        }
+      }
+
+      showBridge() {
+        clearTimeout(this.timer);
+        clearInterval(this.progInt);
+        taleVfx.stop();
+        audio.setRainAmbience(false);
+        this.inBridge = true;
+        document.getElementById('fp-4').style.width = '100%';
+        this.bridgeEl.classList.add('active');
+        audio.chime([523.25, 659.25, 783.99, 1046.5]);
+
+        this.timer = setTimeout(() => {
+          if (this.active && this.inBridge) {
+            this.inBridge = false;
+            this.bridgeEl.classList.remove('active');
+            this.show(5, true);
+          }
+        }, 4000);
+      }
+
+      pauseInternal() {
+        this.paused = true;
+        this.elapsed += performance.now() - this.t0;
+        clearTimeout(this.timer);
+        document.getElementById('btn-play').innerHTML = '<span class="ar-ui">تشغيل</span>';
+      }
+
+      resumeInternal() {
+        this.paused = false;
+        document.getElementById('btn-play').innerHTML = '<span class="ar-ui">إيقاف</span>';
+        const total = (this.currentScene && this.currentScene.minMs) || 7400;
+        this.schedule(Math.max(700, total - this.elapsed));
+      }
+
+      stop() {
+        this.active = false;
+        this.inBridge = false;
+        this.bridgeEl.classList.remove('active');
+        clearTimeout(this.timer);
+        clearInterval(this.progInt);
+        taleVfx.stop();
+        audio.setRainAmbience(false);
+      }
+
+      finish() {
+        this.stop();
+        FILM_SCENES.forEach((_, i) => {
+          const el = document.getElementById(`fp-${i}`);
+          if (el) el.style.width = '100%';
+        });
+        this.onFinish();
+      }
+    }
+
+    /* =========================================================================
+       ACT 4A: SWIPE-UP MOROCCAN FILIGREE WISH LANTERN
+       ========================================================================= */
+    class LanternRelease {
+      constructor(onRelease) {
+        this.obj = document.getElementById('lantern-obj');
+        this.hint = document.getElementById('lantern-hint');
+        this.onRelease = onRelease;
+        this.released = false; this.dragging = false; this.startY = 0; this.dragY = 0;
+        this.bind();
+      }
+      reset() {
+        this.released = false; this.dragging = false; this.dragY = 0;
+        this.obj.classList.remove('dragging', 'rising');
+        this.obj.style.transform = ''; this.obj.style.opacity = ''; this.hint.style.opacity = '1';
+      }
+      bind() {
+        this.obj.addEventListener('pointerdown', (e) => {
+          if (this.released) return;
+          e.preventDefault(); audio.unlock();
+          try { this.obj.setPointerCapture(e.pointerId); } catch (_) {}
+          this.dragging = true; this.startY = e.clientY; this.dragY = 0;
+          this.obj.classList.add('dragging');
+        });
+        this.obj.addEventListener('pointermove', (e) => {
+          if (!this.dragging || this.released) return;
+          e.preventDefault();
+          this.dragY = Math.min(20, e.clientY - this.startY);
+          const lift = Math.max(0, -this.dragY);
+          this.obj.style.transform = `translate3d(0, ${this.dragY.toFixed(1)}px, 0) scale(${(1 + Math.min(0.1, lift / 500)).toFixed(3)})`;
+          this.hint.style.opacity = String(Math.max(0, 1 - lift / 90));
+          if (lift >= 76) this.release();
+        });
+        const end = () => {
+          if (!this.dragging || this.released) return;
+          this.dragging = false; this.obj.classList.remove('dragging');
+          if (Math.abs(this.dragY) < 12 || -this.dragY >= 40) this.release();
+          else { this.obj.style.transform = ''; this.hint.style.opacity = '1'; }
+        };
+        this.obj.addEventListener('pointerup', end);
+        this.obj.addEventListener('pointercancel', end);
+      }
+      release() {
+        if (this.released) return;
+        this.released = true; this.dragging = false; this.hint.style.opacity = '0';
+        this.obj.classList.remove('dragging'); this.obj.classList.add('rising');
+        audio.chime([392, 493.88, 587.33, 783.99, 1046.5]);
+        if (navigator.vibrate) navigator.vibrate([12, 22, 28]);
+        setTimeout(() => this.onRelease(), 920);
+      }
+    }
+
+    /* =========================================================================
+       ACT 4B: CASABLANCA 2027 ATLANTIC FIREWORKS + FLOATING BLESSINGS
+       ========================================================================= */
+    let fwActive = false, fwRaf = null, fwTimer = null, blessingIdx = 0;
+
+    function spawnFloatingBlessing(x, y) {
+      const stage = document.getElementById('stage-fireworks');
+      const item = SKY_BLESSINGS[blessingIdx % SKY_BLESSINGS.length];
+      blessingIdx++;
+      const el = document.createElement('div');
+      el.className = 'sky-blessing';
+      el.style.left = `${Math.max(115, Math.min(window.innerWidth - 115, x))}px`;
+      el.style.top = `${Math.max(185, Math.min(window.innerHeight * 0.68, y))}px`;
+      el.innerHTML = `<span class="b-ar ar">${item.ar}</span><span class="b-zh">${item.zh}</span>`;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 2750);
+    }
+
+    function startFireworks() {
+      goStage('stage-fireworks');
+      const canvas = document.getElementById('fireworks-canvas');
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let W = window.innerWidth, H = window.innerHeight;
+      const resize = () => {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize(); window.addEventListener('resize', resize);
+
+      const palettes = [
+        ['#fffaf0', '#f6da8a', '#d7b254', '#9e7628'],
+        ['#fff2ec', '#f8baa6', '#e98b78', '#c86a62'],
+        ['#ffffff', '#e6efff', '#c6d6fa', '#f3dc9b'],
+        ['#fff5d6', '#ffce6b', '#f29b49', '#c4662f']
+      ];
+      const rockets = [], sparks = [];
+      const hy = () => H * 0.78;
+
+      const launch = (tx, ty, heart = false) => {
+        const sx = tx ? tx + (Math.random() - 0.5) * 48 : W * (0.16 + Math.random() * 0.68);
+        const dx = tx || sx + (Math.random() - 0.5) * 36;
+        const dy = ty || H * (0.31 + Math.random() * 0.25);
+        const pal = palettes[Math.floor(Math.random() * palettes.length)];
+        const isHeart = heart || Math.random() < 0.16;
+        const isWillow = !isHeart && Math.random() < 0.42;
+        rockets.push({ x: sx, y: hy(), tx: dx, ty: dy, vx: (dx - sx) / 32, vy: (dy - hy()) / 32, life: 0, max: 32, pal, isHeart, isWillow, trail: [] });
+      };
+
+      const burst = (r) => {
+        audio.fireworkBoom(r.isHeart ? 1.15 : 0.88 + Math.random() * 0.28);
+        const count = r.isHeart ? 62 : r.isWillow ? 76 : 86;
+        for (let i = 0; i < count; i++) {
+          let vx, vy;
+          if (r.isHeart) {
+            const t = (i / count) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy0 = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            const sp = 0.25 + Math.random() * 0.04;
+            vx = hx * sp; vy = hy0 * sp;
+          } else {
+            const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+            const sp = (r.isWillow ? 1.7 : 2.1) + Math.random() * (r.isWillow ? 3.5 : 4.4);
+            vx = Math.cos(a) * sp; vy = Math.sin(a) * sp;
+          }
+          sparks.push({
+            x: r.tx, y: r.ty, px: r.tx, py: r.ty, vx, vy,
+            col: r.pal[Math.floor(Math.random() * r.pal.length)], a: 1,
+            dec: r.isWillow ? 0.008 + Math.random() * 0.005 : 0.013 + Math.random() * 0.009,
+            g: r.isWillow ? 0.066 : 0.04, drag: r.isWillow ? 0.968 : 0.96,
+            sz: r.isWillow ? 2.0 : 1.5 + Math.random() * 1.4, strobe: Math.random() < 0.45
+          });
+        }
+      };
+
+      const drawHorizon = () => {
+        const y = hy();
+        const sea = ctx.createLinearGradient(0, y, 0, H);
+        sea.addColorStop(0, '#0a1328'); sea.addColorStop(1, '#03050d');
+        ctx.fillStyle = sea; ctx.fillRect(0, y, W, H - y);
+
+        ctx.fillStyle = '#080d1a'; ctx.strokeStyle = 'rgba(215, 178, 84, 0.26)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y + 2); ctx.lineTo(W * 0.14, y - 8); ctx.lineTo(W * 0.25, y - 4); ctx.lineTo(W * 0.42, y - 2);
+        ctx.lineTo(W * 0.62, y - 5); ctx.lineTo(W * 0.72, y - 18); ctx.lineTo(W * 0.77, y - 18);
+        ctx.lineTo(W * 0.785, y - 70); ctx.lineTo(W * 0.80, y - 82); ctx.lineTo(W * 0.815, y - 70);
+        ctx.lineTo(W * 0.83, y - 16); ctx.lineTo(W * 0.93, y - 13); ctx.lineTo(W, y - 4); ctx.lineTo(W, y + 4);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        [0.16, 0.22, 0.65, 0.73, 0.76, 0.84, 0.89, 0.94].forEach((lx, i) => {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(246, 214, 134, 0.62)' : 'rgba(255, 240, 200, 0.45)';
+          ctx.fillRect(W * lx, y - 5 - (i % 3) * 3, 2, 2);
+        });
+        ctx.fillStyle = '#fff5d4'; ctx.shadowColor = '#f2cf78'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(W * 0.80, y - 76, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = 'rgba(215, 178, 84, 0.16)';
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      };
+
+      fwActive = true;
+      canvas.onclick = (e) => {
+        audio.unlock();
+        const r = canvas.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = Math.min(hy() - 48, Math.max(85, e.clientY - r.top));
+        launch(x, y, Math.random() < 0.28);
+        spawnFloatingBlessing(x, y);
+      };
+
+      setTimeout(() => launch(W * 0.28, H * 0.40, false), 140);
+      setTimeout(() => launch(W * 0.72, H * 0.38, false), 460);
+      setTimeout(() => launch(W * 0.50, H * 0.43, true), 860);
+
+      clearInterval(fwTimer);
+      fwTimer = setInterval(() => {
+        if (!fwActive) return;
+        launch();
+        if (Math.random() < 0.4) setTimeout(() => fwActive && launch(), 320);
+      }, 1480);
+
+      const frame = () => {
+        if (!fwActive) return;
+        const y = hy();
+        ctx.fillStyle = 'rgba(4, 7, 17, 0.2)'; ctx.fillRect(0, 0, W, y);
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 9) r.trail.shift();
+          r.x += r.vx; r.y += r.vy; r.life++;
+          ctx.strokeStyle = 'rgba(250, 232, 190, 0.72)'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          r.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+          if (r.life >= r.max) { burst(r); rockets.splice(i, 1); }
+        }
+
+        drawHorizon();
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.px = s.x; s.py = s.y; s.vx *= s.drag; s.vy = s.vy * s.drag + s.g;
+          s.x += s.vx; s.y += s.vy; s.a -= s.dec;
+          if (s.a <= 0) { sparks.splice(i, 1); continue; }
+          const al = Math.max(0, s.a * (s.strobe && Math.random() < 0.25 ? 0.32 : 1));
+          if (s.y < y) {
+            ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = s.col; ctx.lineWidth = s.sz; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke(); ctx.restore();
+            const ry = y + (y - s.y) * 0.35;
+            if (ry < H) {
+              ctx.save(); ctx.globalAlpha = al * 0.26; ctx.fillStyle = s.col;
+              ctx.fillRect(s.x + Math.sin(ry * 0.14 + performance.now() * 0.004) * 5 - 4, ry, 8 + Math.random() * 5, 1.5);
+              ctx.restore();
+            }
+          }
+        }
+        fwRaf = requestAnimationFrame(frame);
+      };
+      frame();
+    }
+
+    function stopFireworks() {
+      fwActive = false; clearInterval(fwTimer);
+      if (fwRaf) cancelAnimationFrame(fwRaf);
+    }
+
+    /* =========================================================================
+       INIT
+       ========================================================================= */
+    function init() {
+      // Silently preload all 5 fairy-tale frames + 5 couple photos for zero-lag playback
+      FILM_SCENES.forEach((s) => { const im = new Image(); im.src = s.image; });
+
+      document.getElementById('bp-barcode').innerHTML =
+        [2,1,3,1,1,2,3,1,2,1,1,3,2,1,2,1,3,1,2,1].map((w) => `<span style="width:${w}px"></span>`).join('');
+
+      initAtmosphere();
+      updateClocks();
+      setInterval(updateClocks, 1000);
+      initBoardingPassTilt();
+      buildBoardingSawtooth();
+
+      cinema = new StoryCinema(() => goStage('stage-lantern'));
+      const iris = new BrassIrisController(() => cinema.start());
+      const lantern = new LanternRelease(() => startFireworks());
+      const tear = new BoardingTear(() => {
+        audio.startIntroAmbience();
+        runGlobeInterlude(() => {
+          iris.reset();
+          goStage('stage-cinema-door');
+        });
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        audio.unlock();
+        const nextMuted = !audio.muted;
+        audio.setMuted(nextMuted);
+        document.getElementById('ico-on').style.display = nextMuted ? 'none' : 'block';
+        document.getElementById('ico-off').style.display = nextMuted ? 'block' : 'none';
+      });
+
+      let cleanMode = false;
+      document.getElementById('btn-clean').addEventListener('click', (e) => {
+        cleanMode = !cleanMode;
+        document.getElementById('fw-top').classList.toggle('clean', cleanMode);
+        document.getElementById('fw-hint').style.opacity = cleanMode ? '0' : '1';
+        e.currentTarget.innerHTML = cleanMode
+          ? '<span class="ar-ui">إظهار النص</span> · 显示'
+          : '<span class="ar-ui">عرض صافٍ</span> · 纯净';
+      });
+
+      document.getElementById('btn-replay').addEventListener('click', () => {
+        stopFireworks(); audio.stopScore(); cinema.stop();
+        cleanMode = false;
+        document.getElementById('fw-top').classList.remove('clean');
+        document.getElementById('fw-hint').style.opacity = '1';
+        document.getElementById('btn-clean').innerHTML = '<span class="ar-ui">عرض صافٍ</span> · 纯净';
+        tear.reset(); iris.reset(); lantern.reset();
+        goStage('stage-boarding');
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
